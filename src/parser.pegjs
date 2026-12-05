@@ -7707,13 +7707,13 @@ sqlite_not_expr
   = kw:NOT expr:(__ sqlite_not_expr) {
     return loc(createPrefixOpExpr(kw, read(expr)));
   }
-  / comparison_expr
+  / sqlite_comparison_expr
 
 bigquery_not_expr
   = kw:NOT expr:(__ bigquery_not_expr) {
     return loc(createPrefixOpExpr(kw, read(expr)));
   }
-  / comparison_expr
+  / bigquery_comparison_expr
 
 pg_not_expr
   = kw:NOT expr:(__ pg_not_expr) {
@@ -7725,7 +7725,7 @@ mysql_not_expr
   = kw:NOT expr:(__ mysql_not_expr) {
     return loc(createPrefixOpExpr(kw, read(expr)));
   }
-  / comparison_expr
+  / mysql_comparison_expr
 
 /**
  * Comparison operators
@@ -7799,33 +7799,99 @@ pg_like_op
 pg_between_op
   = kws:(NOT __ BETWEEN __ SYMMETRIC / BETWEEN __ SYMMETRIC / NOT __ BETWEEN / BETWEEN) { return read(kws); }
 
-comparison_expr
-  = left:sub_comparison_expr rightFn:_comparison_expr_right? {
+sqlite_comparison_expr
+  = left:sub_comparison_expr rightFn:_sqlite_comparison_expr_right? {
     if (rightFn) {
       return loc(rightFn(left));
     } else {
       return left;
     }
   }
-  / &mysql x:full_text_match_expr { return x; }
 
-_comparison_expr_right
+_sqlite_comparison_expr_right
   = ops:(__ unary_comparison_op)+ {
     return (expr) => createPostfixOpExprChain(expr, ops.map(read));
   }
-  / tail:(__ comparison_op __ (x:quantifier_expr &mysql { return x; } / sub_comparison_expr))+ {
+  / tail:(__ comparison_op __ sub_comparison_expr)+ {
     return (head) => createBinaryExprChain(head, tail);
   }
-  / tail:(__ in_op __ (paren$list$expr / paren$empty_list / sub_comparison_expr / &bigquery e:unnest_expr { return e; }))+ {
+  / tail:(__ in_op __ (paren$list$expr / paren$empty_list / sub_comparison_expr))+ {
     return (head) => createBinaryExprChain(head, tail);
   }
-  / tail:(__ like_op __ (&bigquery x:quantifier_expr { return x; } / escape_expr))+ {
+  / tail:(__ like_op __ escape_expr)+ {
+    return (head) => createBinaryExprChain(head, tail);
+  }
+  / betweenKw:(__ between_op) begin:(__ sub_comparison_expr) andKw:(__ AND) end:(__ sub_comparison_expr) {
+    return (left) => ({
+      type: "between_expr",
+      left: left,
+      betweenKw: read(betweenKw),
+      begin: read(begin),
+      andKw: read(andKw),
+      end: read(end),
+    });
+  }
+
+bigquery_comparison_expr
+  = left:sub_comparison_expr rightFn:_bigquery_comparison_expr_right? {
+    if (rightFn) {
+      return loc(rightFn(left));
+    } else {
+      return left;
+    }
+  }
+
+_bigquery_comparison_expr_right
+  = ops:(__ unary_comparison_op)+ {
+    return (expr) => createPostfixOpExprChain(expr, ops.map(read));
+  }
+  / tail:(__ comparison_op __ sub_comparison_expr)+ {
+    return (head) => createBinaryExprChain(head, tail);
+  }
+  / tail:(__ in_op __ (paren$list$expr / paren$empty_list / sub_comparison_expr / unnest_expr))+ {
+    return (head) => createBinaryExprChain(head, tail);
+  }
+  / tail:(__ like_op __ (quantifier_expr / escape_expr))+ {
+    return (head) => createBinaryExprChain(head, tail);
+  }
+  / betweenKw:(__ between_op) begin:(__ sub_comparison_expr) andKw:(__ AND) end:(__ sub_comparison_expr) {
+    return (left) => ({
+      type: "between_expr",
+      left: left,
+      betweenKw: read(betweenKw),
+      begin: read(begin),
+      andKw: read(andKw),
+      end: read(end),
+    });
+  }
+
+mysql_comparison_expr
+  = left:sub_comparison_expr rightFn:_mysql_comparison_expr_right? {
+    if (rightFn) {
+      return loc(rightFn(left));
+    } else {
+      return left;
+    }
+  }
+  / full_text_match_expr
+
+_mysql_comparison_expr_right
+  = ops:(__ unary_comparison_op)+ {
+    return (expr) => createPostfixOpExprChain(expr, ops.map(read));
+  }
+  / tail:(__ comparison_op __ (quantifier_expr / sub_comparison_expr))+ {
+    return (head) => createBinaryExprChain(head, tail);
+  }
+  / tail:(__ in_op __ (paren$list$expr / paren$empty_list / sub_comparison_expr))+ {
+    return (head) => createBinaryExprChain(head, tail);
+  }
+  / tail:(__ like_op __ escape_expr)+ {
     return (head) => createBinaryExprChain(head, tail);
   }
   / &only_mysql c1:__ op:(MEMBER __ OF) c2:__ right:paren$string_literal {
     return (left) => createBinaryExpr(left, c1, read(op), c2, right);
   }
-  / &mysql tail:(__ sounds_like_op __ sub_comparison_expr)+ {
+  / tail:(__ sounds_like_op __ sub_comparison_expr)+ {
     return (head) => createBinaryExprChain(head, tail);
   }
   / betweenKw:(__ between_op) begin:(__ sub_comparison_expr) andKw:(__ AND) end:(__ sub_comparison_expr) {
