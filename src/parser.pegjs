@@ -7747,12 +7747,25 @@ pg_is_expr
   }
 
 _pg_is_expr_right
-  = ops:(__ unary_comparison_op)+ {
+  = ops:(__ pg_unary_comparison_op)+ {
     return (head) => createPostfixOpExprChain(head, ops.map(read));
   }
   / tail:(__ is_op __ pg_comparison_expr)+ {
     return (head) => createBinaryExprChain(head, tail);
   }
+
+pg_unary_comparison_op
+  = kws:(
+      NOTNULL / ISNULL
+      / IS __ UNKNOWN / IS __ NOT __ UNKNOWN
+      / IS __ NOT __ pg_normalization_form __ NORMALIZED / IS __ pg_normalization_form __ NORMALIZED
+      / IS __ NOT __ NORMALIZED / IS __ NORMALIZED
+    ) {
+      return read(kws);
+    }
+
+pg_normalization_form
+  = NFC / NFD / NFKC / NFKD
 
 pg_comparison_expr
   = head:pg_in_expr tail:(__ (pg_comparison_op / pg_like_op / pg_other_op) __ (quantifier_expr / pg_in_expr))* {
@@ -7809,7 +7822,7 @@ sqlite_comparison_expr
   }
 
 _sqlite_comparison_expr_right
-  = ops:(__ unary_comparison_op)+ {
+  = ops:(__ sqlite_unary_comparison_op)+ {
     return (expr) => createPostfixOpExprChain(expr, ops.map(read));
   }
   / tail:(__ comparison_op __ sub_comparison_expr)+ {
@@ -7832,6 +7845,11 @@ _sqlite_comparison_expr_right
     });
   }
 
+sqlite_unary_comparison_op
+  = kws:(NOTNULL / ISNULL / NOT __ NULL) {
+    return read(kws);
+  }
+
 bigquery_comparison_expr
   = left:sub_comparison_expr rightFn:_bigquery_comparison_expr_right? {
     if (rightFn) {
@@ -7842,7 +7860,7 @@ bigquery_comparison_expr
   }
 
 _bigquery_comparison_expr_right
-  = ops:(__ unary_comparison_op)+ {
+  = ops:(__ bigquery_unary_comparison_op)+ {
     return (expr) => createPostfixOpExprChain(expr, ops.map(read));
   }
   / tail:(__ comparison_op __ sub_comparison_expr)+ {
@@ -7865,6 +7883,11 @@ _bigquery_comparison_expr_right
     });
   }
 
+bigquery_unary_comparison_op
+  = kws:(IS __ UNKNOWN / IS __ NOT __ UNKNOWN) {
+    return read(kws);
+  }
+
 mysql_comparison_expr
   = left:sub_comparison_expr rightFn:_mysql_comparison_expr_right? {
     if (rightFn) {
@@ -7876,7 +7899,7 @@ mysql_comparison_expr
   / full_text_match_expr
 
 _mysql_comparison_expr_right
-  = ops:(__ unary_comparison_op)+ {
+  = ops:(__ mysql_unary_comparison_op)+ {
     return (expr) => createPostfixOpExprChain(expr, ops.map(read));
   }
   / tail:(__ comparison_op __ (quantifier_expr / sub_comparison_expr))+ {
@@ -7905,25 +7928,10 @@ _mysql_comparison_expr_right
     });
   }
 
-unary_comparison_op
-  = (&sqlite / &postgres) kw:(NOTNULL / ISNULL) {
-    return kw;
-  }
-  / &sqlite kws:(NOT __ NULL) {
+mysql_unary_comparison_op
+  = kws:(IS __ UNKNOWN / IS __ NOT __ UNKNOWN) {
     return read(kws);
   }
-  / (&mysql / &bigquery / &postgres) kws:(IS __ UNKNOWN / IS __ NOT __ UNKNOWN) {
-    return read(kws);
-  }
-  / &postgres kws:(IS __ NOT __ normalization_form __ NORMALIZED / IS __ normalization_form __ NORMALIZED) {
-    return read(kws);
-  }
-  / &postgres kws:(IS __ NOT __ NORMALIZED / IS __ NORMALIZED) {
-    return read(kws);
-  }
-
-normalization_form
-  = NFC / NFD / NFKC / NFKD
 
 // In SQLite the <, > comparisons have higher precedence and are handled by numeric_comparison_expr
 comparison_op
