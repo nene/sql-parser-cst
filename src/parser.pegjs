@@ -6763,16 +6763,16 @@ comment_target
   / kw:(VIEW __) name:entity_name {
     return loc({ type: "comment_target_view", viewKw: read(kw), name });
   }
-  / kw:(AGGREGATE __) name:entity_name params:(__ paren$list$func_param)? {
+  / kw:(AGGREGATE __) name:entity_name params:(__ (paren$list$func_param / paren$empty_list))? {
     return loc({ type: "comment_target_aggregate", aggregateKw: read(kw), name, params: read(params) });
   }
-  / kw:(FUNCTION __) name:entity_name params:(__ paren$list$func_param)? {
+  / kw:(FUNCTION __) name:entity_name params:(__ (paren$list$func_param / paren$empty_list))? {
     return loc({ type: "comment_target_function", functionKw: read(kw), name, params: read(params) });
   }
-  / kw:(PROCEDURE __) name:entity_name params:(__ paren$list$func_param)? {
+  / kw:(PROCEDURE __) name:entity_name params:(__ (paren$list$func_param / paren$empty_list))? {
     return loc({ type: "comment_target_procedure", procedureKw: read(kw), name, params: read(params) });
   }
-  / kw:(ROUTINE __) name:entity_name params:(__ paren$list$func_param)? {
+  / kw:(ROUTINE __) name:entity_name params:(__ (paren$list$func_param / paren$empty_list))? {
     return loc({ type: "comment_target_routine", routineKw: read(kw), name, params: read(params) });
   }
 

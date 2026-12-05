@@ -58,6 +58,10 @@ describe("COMMENT ON", () => {
       it(`supports COMMENT ON ${target} with parameters`, () => {
         testWc(`COMMENT ON ${target} schm.fobo (INT, x INT, INOUT y TEXT) IS 'This is a comment'`);
       });
+
+      it(`supports COMMENT ON ${target} with empty parameters list`, () => {
+        testWc(`COMMENT ON ${target} foo ( ) IS 'This is a comment'`);
+      });
     });
   });
   notDialect(["postgresql", "plpgsql"], () => {
