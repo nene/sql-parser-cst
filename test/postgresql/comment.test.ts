@@ -21,6 +21,9 @@ describe("COMMENT ON", () => {
       "LARGE OBJECT 123",
       "LARGE OBJECT -25",
       "MATERIALIZED VIEW my_mat_view",
+      "OPERATOR ^ (TEXT, TEXT)",
+      "OPERATOR <=> (INT, foo.bar)",
+      "OPERATOR my_schema.^ (INT, INT)",
       "OPERATOR CLASS my_opclass USING btree",
       "OPERATOR FAMILY my_opfamily USING btree",
       "POLICY my_policy ON my_table",
@@ -64,6 +67,7 @@ describe("COMMENT ON", () => {
       });
     });
   });
+
   notDialect(["postgresql", "plpgsql"], () => {
     it("does not support COMMENT ON", () => {
       expect(() => parse(`COMMENT ON TABLE my_table IS 'This is a comment'`)).toThrow();

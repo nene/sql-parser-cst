@@ -34,6 +34,8 @@ export const commentMap: FullTransformMap<string, AllCommentNodes> = {
   comment_target_large_object: (node) => show([node.largeObjectKw, node.oid]),
   comment_target_materialized_view: (node) =>
     show([node.materializedViewKw, node.name]),
+  comment_target_operator: (node) =>
+    show([node.operatorKw, node.name, node.types]),
   comment_target_operator_class: (node) =>
     show([node.operatorClassKw, node.name, node.usingKw, node.methodName]),
   comment_target_operator_family: (node) =>

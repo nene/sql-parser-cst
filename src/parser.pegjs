@@ -6703,6 +6703,9 @@ comment_target
   / kw:(OPERATOR __ FAMILY __) name:(entity_name __) usingKw:(USING __) methodName:ident {
     return loc({ type: "comment_target_operator_family", operatorFamilyKw: read(kw), name: read(name), usingKw: read(usingKw), methodName });
   }
+  / kw:(OPERATOR __) name:(postgresql_op __) types:paren$list$data_type {
+    return loc({ type: "comment_target_operator", operatorKw: read(kw), name: read(name), types });
+  }
   / kw:(POLICY __) name:(entity_name __) onKw:(ON __) tableName:entity_name {
     return loc({ type: "comment_target_policy", policyKw: read(kw), name: read(name), onKw: read(onKw), tableName });
   }

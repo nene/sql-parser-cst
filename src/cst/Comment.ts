@@ -1,8 +1,20 @@
 import { BaseNode, Keyword } from "./Base";
 import { CastDefinition } from "./Cast";
-import { EntityName, Expr, Identifier, ListExpr, ParenExpr } from "./Expr";
+import {
+  EntityName,
+  Expr,
+  Identifier,
+  ListExpr,
+  MemberExpr,
+  ParenExpr,
+} from "./Expr";
 import { NullLiteral, StringLiteral } from "./Literal";
-import { FunctionParam, ModifiedDataType } from "./Node";
+import {
+  DataType,
+  FunctionParam,
+  ModifiedDataType,
+  PostgresqlOperator,
+} from "./Node";
 
 export type AllCommentNodes = AllCommentStatements | CommentTarget;
 
@@ -35,6 +47,7 @@ type CommentTarget =
   | CommentTargetIndex
   | CommentTargetLargeObject
   | CommentTargetMaterializedView
+  | CommentTargetOperator
   | CommentTargetOperatorClass
   | CommentTargetOperatorFamily
   | CommentTargetPolicy
@@ -165,6 +178,13 @@ export interface CommentTargetMaterializedView extends BaseNode {
   type: "comment_target_materialized_view";
   materializedViewKw: [Keyword<"MATERIALIZED">, Keyword<"VIEW">];
   name: EntityName;
+}
+
+export interface CommentTargetOperator extends BaseNode {
+  type: "comment_target_operator";
+  operatorKw: Keyword<"OPERATOR">;
+  name: PostgresqlOperator | MemberExpr;
+  types: ParenExpr<ListExpr<DataType>>;
 }
 
 export interface CommentTargetOperatorClass extends BaseNode {
