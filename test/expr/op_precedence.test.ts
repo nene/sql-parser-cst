@@ -48,14 +48,22 @@ describe("operator precedence", () => {
       expect(showPrecedence(`5 + 2 >> 3 - 1`)).toBe(`((5 + 2) >> (3 - 1))`);
     });
 
-    it("bitwise operators > comparison", () => {
+    it("bitwise operators > numeric comparison", () => {
       expect(showPrecedence(`5 | 2 > 3 >> 1`)).toBe(`((5 | 2) > (3 >> 1))`);
       expect(showPrecedence(`5 <= 2 & 3`)).toBe(`(5 <= (2 & 3))`);
       expect(showPrecedence(`5 >= 2 << 3`)).toBe(`(5 >= (2 << 3))`);
     });
 
-    it("comparison > NOT", () => {
-      expect(showPrecedence(`NOT x > 1`)).toBe(`(NOT (x > 1))`);
+    it("numeric comparison > equality", () => {
+      expect(showPrecedence(`5 = 2 > 3`)).toBe(`(5 = (2 > 3))`);
+      expect(showPrecedence(`5 <> 2 < 3`)).toBe(`(5 <> (2 < 3))`);
+      expect(showPrecedence(`5 IS DISTINCT FROM 2 > 3`)).toBe(`(5 IS DISTINCT FROM (2 > 3))`);
+      expect(showPrecedence(`2 > 3 ISNULL`)).toBe(`((2 > 3) ISNULL)`);
+    });
+
+    it("equality > NOT", () => {
+      expect(showPrecedence(`NOT x = 1`)).toBe(`(NOT (x = 1))`);
+      expect(showPrecedence(`NOT x <> 1`)).toBe(`(NOT (x <> 1))`);
     });
 
     it("NOT > AND", () => {

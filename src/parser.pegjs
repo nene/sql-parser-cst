@@ -7820,18 +7820,25 @@ unary_comparison_op
 normalization_form
   = NFC / NFD / NFKC / NFKD
 
+// In SQLite the <, > comparisons have higher precedence and are handled by numeric_comparison_expr
 comparison_op
   = &mysql op:"<=>" { return op; }
   / &sqlite op:"==" { return op; }
-  / ">="
-  / ">"
-  / "<="
+  / !sqlite op:">=" { return op; }
+  / !sqlite op:">"  { return op; }
+  / !sqlite op:"<=" { return op; }
   / "<>"
-  / "<"
+  / !sqlite op:"<"  { return op; }
   / "="
   / "!="
   / is_op
   / regexp_op
+
+numeric_comparison_op
+  = ">="
+  / ">"
+  / "<="
+  / "<"
 
 in_op
   = kws:(NOT __ IN / IN) { return read(kws); }
@@ -7915,7 +7922,8 @@ full_text_modifier
  * and they all have the same precedence.
  */
 sub_comparison_expr
-  = !postgres x:bitwise_or_expr { return x; }
+  = !(&postgres / &sqlite) x:bitwise_or_expr { return x; }
+  / &sqlite x:numeric_comparison_expr { return x; }
   / &postgres x:pg_other_expr { return x; }
 
 pg_other_expr
@@ -8063,6 +8071,12 @@ pg_negation_expr
 pg_cast_operator_expr
   = head:member_expr_or_func_call tail:(__ "::" __ data_type)* {
     return createCastOperatorExprChain(head, tail);
+  }
+
+// In SQLite
+numeric_comparison_expr
+  = head:bitwise_or_expr tail:(__ numeric_comparison_op __ bitwise_or_expr)* {
+    return createBinaryExprChain(head, tail);
   }
 
 bitwise_or_expr
