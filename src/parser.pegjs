@@ -7640,8 +7640,10 @@ type_name_kw_sqlite
  *   NOT
  */
 expr
-  = &mysql x:mysql_assign_expr { return x; }
-  / !mysql x:or_expr { return x; }
+  = &sqlite x:sqlite_or_expr { return x; }
+  / &bigquery x:bigquery_or_expr { return x; }
+  / &postgres x:pg_or_expr { return x; }
+  / &mysql x:mysql_assign_expr { return x; }
 
 mysql_assign_expr
   = left:mysql_or_expr createAssignOp:_mysql_assign_expr_right? {
@@ -7657,6 +7659,21 @@ _mysql_assign_expr_right
     return (left) => createBinaryExpr(left, c1, op, c2, right);
   }
 
+sqlite_or_expr
+  = head:sqlite_and_expr tail:(__ OR __ sqlite_and_expr)* {
+    return createBinaryExprChain(head, tail);
+  }
+
+bigquery_or_expr
+  = head:bigquery_and_expr tail:(__ OR __ bigquery_and_expr)* {
+    return createBinaryExprChain(head, tail);
+  }
+
+pg_or_expr
+  = head:pg_and_expr tail:(__ OR __ pg_and_expr)* {
+    return createBinaryExprChain(head, tail);
+  }
+
 mysql_or_expr = head:mysql_xor_expr tail:(__ (OR / "||") __ mysql_xor_expr)* {
     return createBinaryExprChain(head, tail);
   }
@@ -7666,27 +7683,49 @@ mysql_xor_expr
     return createBinaryExprChain(head, tail);
   }
 
+sqlite_and_expr
+  = head:sqlite_not_expr tail:(__ AND __ sqlite_not_expr)* {
+    return createBinaryExprChain(head, tail);
+  }
+
+bigquery_and_expr
+  = head:bigquery_not_expr tail:(__ AND __ bigquery_not_expr)* {
+    return createBinaryExprChain(head, tail);
+  }
+
+pg_and_expr
+  = head:pg_not_expr tail:(__ AND __ pg_not_expr)* {
+    return createBinaryExprChain(head, tail);
+  }
+
 mysql_and_expr
-  = head:not_expr tail:(__ (AND / "&&") __ not_expr)* {
+  = head:mysql_not_expr tail:(__ (AND / "&&") __ mysql_not_expr)* {
     return createBinaryExprChain(head, tail);
   }
 
-or_expr
-  = head:and_expr tail:(__ OR __ and_expr)* {
-    return createBinaryExprChain(head, tail);
-  }
-
-and_expr
-  = head:not_expr tail:(__ AND __ not_expr)* {
-    return createBinaryExprChain(head, tail);
-  }
-
-not_expr
-  = kw:NOT expr:(__ not_expr) {
+sqlite_not_expr
+  = kw:NOT expr:(__ sqlite_not_expr) {
     return loc(createPrefixOpExpr(kw, read(expr)));
   }
-  / &postgres x:pg_is_expr { return x; }
-  / !postgres x:comparison_expr { return x; }
+  / comparison_expr
+
+bigquery_not_expr
+  = kw:NOT expr:(__ bigquery_not_expr) {
+    return loc(createPrefixOpExpr(kw, read(expr)));
+  }
+  / comparison_expr
+
+pg_not_expr
+  = kw:NOT expr:(__ pg_not_expr) {
+    return loc(createPrefixOpExpr(kw, read(expr)));
+  }
+  / pg_is_expr
+
+mysql_not_expr
+  = kw:NOT expr:(__ mysql_not_expr) {
+    return loc(createPrefixOpExpr(kw, read(expr)));
+  }
+  / comparison_expr
 
 /**
  * Comparison operators
