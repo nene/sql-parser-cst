@@ -7825,7 +7825,7 @@ _sqlite_comparison_expr_right
   = ops:(__ sqlite_unary_comparison_op)+ {
     return (expr) => createPostfixOpExprChain(expr, ops.map(read));
   }
-  / tail:(__ comparison_op __ sub_comparison_expr)+ {
+  / tail:(__ sqlite_comparison_op __ sub_comparison_expr)+ {
     return (head) => createBinaryExprChain(head, tail);
   }
   / tail:(__ in_op __ (paren$list$expr / paren$empty_list / sub_comparison_expr))+ {
@@ -7850,6 +7850,15 @@ sqlite_unary_comparison_op
     return read(kws);
   }
 
+// In SQLite the <, > comparisons have higher precedence and are handled by sqlite_numeric_comparison_expr
+sqlite_comparison_op
+  = "=="
+  / "<>"
+  / "="
+  / "!="
+  / is_op
+  / regexp_op
+
 bigquery_comparison_expr
   = left:sub_comparison_expr rightFn:_bigquery_comparison_expr_right? {
     if (rightFn) {
@@ -7863,7 +7872,7 @@ _bigquery_comparison_expr_right
   = ops:(__ bigquery_unary_comparison_op)+ {
     return (expr) => createPostfixOpExprChain(expr, ops.map(read));
   }
-  / tail:(__ comparison_op __ sub_comparison_expr)+ {
+  / tail:(__ bigquery_comparison_op __ sub_comparison_expr)+ {
     return (head) => createBinaryExprChain(head, tail);
   }
   / tail:(__ in_op __ (paren$list$expr / paren$empty_list / sub_comparison_expr / unnest_expr))+ {
@@ -7888,6 +7897,17 @@ bigquery_unary_comparison_op
     return read(kws);
   }
 
+bigquery_comparison_op
+  = ">="
+  / ">"
+  / "<="
+  / "<>"
+  / "<"
+  / "="
+  / "!="
+  / is_op
+  / regexp_op
+
 mysql_comparison_expr
   = left:sub_comparison_expr rightFn:_mysql_comparison_expr_right? {
     if (rightFn) {
@@ -7902,7 +7922,7 @@ _mysql_comparison_expr_right
   = ops:(__ mysql_unary_comparison_op)+ {
     return (expr) => createPostfixOpExprChain(expr, ops.map(read));
   }
-  / tail:(__ comparison_op __ (quantifier_expr / sub_comparison_expr))+ {
+  / tail:(__ mysql_comparison_op __ (quantifier_expr / sub_comparison_expr))+ {
     return (head) => createBinaryExprChain(head, tail);
   }
   / tail:(__ in_op __ (paren$list$expr / paren$empty_list / sub_comparison_expr))+ {
@@ -7933,25 +7953,17 @@ mysql_unary_comparison_op
     return read(kws);
   }
 
-// In SQLite the <, > comparisons have higher precedence and are handled by numeric_comparison_expr
-comparison_op
-  = &mysql op:"<=>" { return op; }
-  / &sqlite op:"==" { return op; }
-  / !sqlite op:">=" { return op; }
-  / !sqlite op:">"  { return op; }
-  / !sqlite op:"<=" { return op; }
+mysql_comparison_op
+  = "<=>"
+  / ">="
+  / ">"
+  / "<="
   / "<>"
-  / !sqlite op:"<"  { return op; }
+  / "<"
   / "="
   / "!="
   / is_op
   / regexp_op
-
-numeric_comparison_op
-  = ">="
-  / ">"
-  / "<="
-  / "<"
 
 in_op
   = kws:(NOT __ IN / IN) { return read(kws); }
@@ -8036,7 +8048,7 @@ full_text_modifier
  */
 sub_comparison_expr
   = !(&postgres / &sqlite) x:bitwise_or_expr { return x; }
-  / &sqlite x:numeric_comparison_expr { return x; }
+  / &sqlite x:sqlite_numeric_comparison_expr { return x; }
   / &postgres x:pg_other_expr { return x; }
 
 pg_other_expr
@@ -8186,9 +8198,8 @@ pg_cast_operator_expr
     return createCastOperatorExprChain(head, tail);
   }
 
-// In SQLite
-numeric_comparison_expr
-  = head:bitwise_or_expr tail:(__ numeric_comparison_op __ bitwise_or_expr)* {
+sqlite_numeric_comparison_expr
+  = head:bitwise_or_expr tail:(__ (">=" / ">" / "<=" / "<") __ bitwise_or_expr)* {
     return createBinaryExprChain(head, tail);
   }
 
