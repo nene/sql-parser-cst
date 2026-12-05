@@ -7862,7 +7862,7 @@ sqlite_comparison_op
   / "!="
   / kws:(IS __ NOT __ DISTINCT __ FROM / IS __ DISTINCT __ FROM) { return read(kws); }
   / kws:(IS __ NOT / IS) { return read(kws); }
-  / regexp_op
+  / kws:(NOT __ (REGEXP / GLOB / MATCH) / REGEXP / GLOB / MATCH) { return read(kws); }
 
 bigquery_comparison_expr
   = left:sub_comparison_expr rightFn:_bigquery_comparison_expr_right? {
@@ -7912,7 +7912,7 @@ bigquery_comparison_op
   / "!="
   / kws:(IS __ NOT __ DISTINCT __ FROM / IS __ DISTINCT __ FROM) { return read(kws); }
   / kws:(IS __ NOT / IS) { return read(kws); }
-  / regexp_op
+  / kws:(NOT __ REGEXP / REGEXP) { return read(kws); }
 
 mysql_comparison_expr
   = left:sub_comparison_expr rightFn:_mysql_comparison_expr_right? {
@@ -7969,7 +7969,7 @@ mysql_comparison_op
   / "="
   / "!="
   / kws:(IS __ NOT / IS) { return read(kws); }
-  / regexp_op
+  / op:(NOT __ (REGEXP / RLIKE) / REGEXP / RLIKE) { return read(op); }
 
 in_op
   = kws:(NOT __ IN / IN) { return read(kws); }
@@ -7979,15 +7979,6 @@ like_op
 
 sounds_like_op
   = kws:(SOUNDS __ LIKE) { return read(kws); }
-
-regexp_op
-  = op:(NOT __ regexp_op_kw / regexp_op_kw) { return read(op); }
-
-regexp_op_kw
-  = REGEXP
-  / &mysql kw:RLIKE { return kw; }
-  / &sqlite kw:GLOB { return kw; }
-  / &sqlite kw:MATCH { return kw; }
 
 escape_expr
   = left:sub_comparison_expr c1:__ op:ESCAPE c2:__ right:expr {
