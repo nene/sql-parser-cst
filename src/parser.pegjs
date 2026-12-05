@@ -7750,9 +7750,13 @@ _pg_is_expr_right
   = ops:(__ pg_unary_comparison_op)+ {
     return (head) => createPostfixOpExprChain(head, ops.map(read));
   }
-  / tail:(__ is_op __ pg_comparison_expr)+ {
+  / tail:(__ pg_is_op __ pg_comparison_expr)+ {
     return (head) => createBinaryExprChain(head, tail);
   }
+
+pg_is_op
+  = kws:(IS __ NOT __ DISTINCT __ FROM / IS __ DISTINCT __ FROM) { return read(kws); }
+  / kws:(IS __ NOT / IS) { return read(kws); }
 
 pg_unary_comparison_op
   = kws:(
@@ -7856,7 +7860,8 @@ sqlite_comparison_op
   / "<>"
   / "="
   / "!="
-  / is_op
+  / kws:(IS __ NOT __ DISTINCT __ FROM / IS __ DISTINCT __ FROM) { return read(kws); }
+  / kws:(IS __ NOT / IS) { return read(kws); }
   / regexp_op
 
 bigquery_comparison_expr
@@ -7905,7 +7910,8 @@ bigquery_comparison_op
   / "<"
   / "="
   / "!="
-  / is_op
+  / kws:(IS __ NOT __ DISTINCT __ FROM / IS __ DISTINCT __ FROM) { return read(kws); }
+  / kws:(IS __ NOT / IS) { return read(kws); }
   / regexp_op
 
 mysql_comparison_expr
@@ -7962,7 +7968,7 @@ mysql_comparison_op
   / "<"
   / "="
   / "!="
-  / is_op
+  / kws:(IS __ NOT / IS) { return read(kws); }
   / regexp_op
 
 in_op
@@ -7973,12 +7979,6 @@ like_op
 
 sounds_like_op
   = kws:(SOUNDS __ LIKE) { return read(kws); }
-
-is_op
-  = (&sqlite / &bigquery / &postgres) kws:(IS __ NOT __ DISTINCT __ FROM) { return read(kws); }
-  / (&sqlite / &bigquery / &postgres) kws:(IS __ DISTINCT __ FROM) { return read(kws); }
-  / kws:(IS __ NOT) { return read(kws); }
-  / kws:(IS) { return read(kws); }
 
 regexp_op
   = op:(NOT __ regexp_op_kw / regexp_op_kw) { return read(op); }
