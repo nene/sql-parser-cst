@@ -7624,20 +7624,6 @@ type_name_kw_sqlite
 
 /**
  * Expressions
- *
- * Most dialects support the basic logical operators:
- *
- *   OR
- *   AND
- *   NOT
- *
- * But MySQL additionally includes XOR, assignment and AND/OR alternates:
- *
- *   :=
- *   OR, ||
- *   XOR
- *   AND, &&
- *   NOT
  */
 expr
   = &sqlite x:sqlite_or_expr { return x; }
@@ -7645,61 +7631,16 @@ expr
   / &postgres x:pg_or_expr { return x; }
   / &mysql x:mysql_assign_expr { return x; }
 
-mysql_assign_expr
-  = left:mysql_or_expr createAssignOp:_mysql_assign_expr_right? {
-    if (createAssignOp) {
-      return loc(createAssignOp(left));
-    } else {
-      return left;
-    }
-  }
-
-_mysql_assign_expr_right
-  = c1:__ op:":=" c2:__ right:mysql_assign_expr {
-    return (left) => createBinaryExpr(left, c1, op, c2, right);
-  }
-
+/**
+ * SQLite expressions
+ */
 sqlite_or_expr
   = head:sqlite_and_expr tail:(__ OR __ sqlite_and_expr)* {
     return createBinaryExprChain(head, tail);
   }
 
-bigquery_or_expr
-  = head:bigquery_and_expr tail:(__ OR __ bigquery_and_expr)* {
-    return createBinaryExprChain(head, tail);
-  }
-
-pg_or_expr
-  = head:pg_and_expr tail:(__ OR __ pg_and_expr)* {
-    return createBinaryExprChain(head, tail);
-  }
-
-mysql_or_expr = head:mysql_xor_expr tail:(__ (OR / "||") __ mysql_xor_expr)* {
-    return createBinaryExprChain(head, tail);
-  }
-
-mysql_xor_expr
-  = head:mysql_and_expr tail:(__ XOR __ mysql_and_expr)* {
-    return createBinaryExprChain(head, tail);
-  }
-
 sqlite_and_expr
   = head:sqlite_not_expr tail:(__ AND __ sqlite_not_expr)* {
-    return createBinaryExprChain(head, tail);
-  }
-
-bigquery_and_expr
-  = head:bigquery_not_expr tail:(__ AND __ bigquery_not_expr)* {
-    return createBinaryExprChain(head, tail);
-  }
-
-pg_and_expr
-  = head:pg_not_expr tail:(__ AND __ pg_not_expr)* {
-    return createBinaryExprChain(head, tail);
-  }
-
-mysql_and_expr
-  = head:mysql_not_expr tail:(__ (AND / "&&") __ mysql_not_expr)* {
     return createBinaryExprChain(head, tail);
   }
 
@@ -7709,23 +7650,142 @@ sqlite_not_expr
   }
   / sqlite_comparison_expr
 
+sqlite_comparison_expr
+  = left:sub_comparison_expr rightFn:_sqlite_comparison_expr_right? {
+    if (rightFn) {
+      return loc(rightFn(left));
+    } else {
+      return left;
+    }
+  }
+
+_sqlite_comparison_expr_right
+  = ops:(__ sqlite_unary_comparison_op)+ {
+    return (expr) => createPostfixOpExprChain(expr, ops.map(read));
+  }
+  / tail:(__ sqlite_comparison_op __ sub_comparison_expr)+ {
+    return (head) => createBinaryExprChain(head, tail);
+  }
+  / tail:(__ in_op __ (paren$list$expr / paren$empty_list / sub_comparison_expr))+ {
+    return (head) => createBinaryExprChain(head, tail);
+  }
+  / tail:(__ like_op __ escape_expr)+ {
+    return (head) => createBinaryExprChain(head, tail);
+  }
+  / betweenKw:(__ between_op) begin:(__ sub_comparison_expr) andKw:(__ AND) end:(__ sub_comparison_expr) {
+    return (left) => ({
+      type: "between_expr",
+      left: left,
+      betweenKw: read(betweenKw),
+      begin: read(begin),
+      andKw: read(andKw),
+      end: read(end),
+    });
+  }
+
+sqlite_unary_comparison_op
+  = kws:(NOTNULL / ISNULL / NOT __ NULL) {
+    return read(kws);
+  }
+
+// In SQLite the <, > comparisons have higher precedence and are handled by sqlite_numeric_comparison_expr
+sqlite_comparison_op
+  = "=="
+  / "<>"
+  / "="
+  / "!="
+  / is_distinct_from_op
+  / is_op
+  / regexp_op
+  / kws:(NOT __ (GLOB / MATCH) / GLOB / MATCH) { return read(kws); }
+
+/**
+ * BigQuery expressions
+ */
+bigquery_or_expr
+  = head:bigquery_and_expr tail:(__ OR __ bigquery_and_expr)* {
+    return createBinaryExprChain(head, tail);
+  }
+
+bigquery_and_expr
+  = head:bigquery_not_expr tail:(__ AND __ bigquery_not_expr)* {
+    return createBinaryExprChain(head, tail);
+  }
+
 bigquery_not_expr
   = kw:NOT expr:(__ bigquery_not_expr) {
     return loc(createPrefixOpExpr(kw, read(expr)));
   }
   / bigquery_comparison_expr
 
+bigquery_comparison_expr
+  = left:sub_comparison_expr rightFn:_bigquery_comparison_expr_right? {
+    if (rightFn) {
+      return loc(rightFn(left));
+    } else {
+      return left;
+    }
+  }
+
+_bigquery_comparison_expr_right
+  = ops:(__ bigquery_unary_comparison_op)+ {
+    return (expr) => createPostfixOpExprChain(expr, ops.map(read));
+  }
+  / tail:(__ bigquery_comparison_op __ sub_comparison_expr)+ {
+    return (head) => createBinaryExprChain(head, tail);
+  }
+  / tail:(__ in_op __ (paren$list$expr / paren$empty_list / sub_comparison_expr / unnest_expr))+ {
+    return (head) => createBinaryExprChain(head, tail);
+  }
+  / tail:(__ like_op __ (quantifier_expr / escape_expr))+ {
+    return (head) => createBinaryExprChain(head, tail);
+  }
+  / betweenKw:(__ between_op) begin:(__ sub_comparison_expr) andKw:(__ AND) end:(__ sub_comparison_expr) {
+    return (left) => ({
+      type: "between_expr",
+      left: left,
+      betweenKw: read(betweenKw),
+      begin: read(begin),
+      andKw: read(andKw),
+      end: read(end),
+    });
+  }
+
+bigquery_unary_comparison_op
+  = kws:(IS __ UNKNOWN / IS __ NOT __ UNKNOWN) {
+    return read(kws);
+  }
+
+bigquery_comparison_op
+  = ">="
+  / ">"
+  / "<="
+  / "<>"
+  / "<"
+  / "="
+  / "!="
+  / is_distinct_from_op
+  / is_op
+  / regexp_op
+
+/**
+ * PostgreSQL expressions
+ */
+pg_or_expr
+  = head:pg_and_expr tail:(__ OR __ pg_and_expr)* {
+    return createBinaryExprChain(head, tail);
+  }
+
+pg_and_expr
+  = head:pg_not_expr tail:(__ AND __ pg_not_expr)* {
+    return createBinaryExprChain(head, tail);
+  }
+
 pg_not_expr
   = kw:NOT expr:(__ pg_not_expr) {
     return loc(createPrefixOpExpr(kw, read(expr)));
   }
   / pg_is_expr
-
-mysql_not_expr
-  = kw:NOT expr:(__ mysql_not_expr) {
-    return loc(createPrefixOpExpr(kw, read(expr)));
-  }
-  / mysql_comparison_expr
 
 /**
  * Comparison operators
@@ -7812,104 +7872,42 @@ pg_like_op
 pg_between_op
   = kws:(NOT __ BETWEEN __ SYMMETRIC / BETWEEN __ SYMMETRIC / NOT __ BETWEEN / BETWEEN) { return read(kws); }
 
-sqlite_comparison_expr
-  = left:sub_comparison_expr rightFn:_sqlite_comparison_expr_right? {
-    if (rightFn) {
-      return loc(rightFn(left));
+/**
+ * MySQL expressions
+ */
+mysql_assign_expr
+  = left:mysql_or_expr createAssignOp:_mysql_assign_expr_right? {
+    if (createAssignOp) {
+      return loc(createAssignOp(left));
     } else {
       return left;
     }
   }
 
-_sqlite_comparison_expr_right
-  = ops:(__ sqlite_unary_comparison_op)+ {
-    return (expr) => createPostfixOpExprChain(expr, ops.map(read));
-  }
-  / tail:(__ sqlite_comparison_op __ sub_comparison_expr)+ {
-    return (head) => createBinaryExprChain(head, tail);
-  }
-  / tail:(__ in_op __ (paren$list$expr / paren$empty_list / sub_comparison_expr))+ {
-    return (head) => createBinaryExprChain(head, tail);
-  }
-  / tail:(__ like_op __ escape_expr)+ {
-    return (head) => createBinaryExprChain(head, tail);
-  }
-  / betweenKw:(__ between_op) begin:(__ sub_comparison_expr) andKw:(__ AND) end:(__ sub_comparison_expr) {
-    return (left) => ({
-      type: "between_expr",
-      left: left,
-      betweenKw: read(betweenKw),
-      begin: read(begin),
-      andKw: read(andKw),
-      end: read(end),
-    });
+_mysql_assign_expr_right
+  = c1:__ op:":=" c2:__ right:mysql_assign_expr {
+    return (left) => createBinaryExpr(left, c1, op, c2, right);
   }
 
-sqlite_unary_comparison_op
-  = kws:(NOTNULL / ISNULL / NOT __ NULL) {
-    return read(kws);
+mysql_or_expr = head:mysql_xor_expr tail:(__ (OR / "||") __ mysql_xor_expr)* {
+    return createBinaryExprChain(head, tail);
   }
 
-// In SQLite the <, > comparisons have higher precedence and are handled by sqlite_numeric_comparison_expr
-sqlite_comparison_op
-  = "=="
-  / "<>"
-  / "="
-  / "!="
-  / is_distinct_from_op
-  / is_op
-  / regexp_op
-  / kws:(NOT __ (GLOB / MATCH) / GLOB / MATCH) { return read(kws); }
-
-bigquery_comparison_expr
-  = left:sub_comparison_expr rightFn:_bigquery_comparison_expr_right? {
-    if (rightFn) {
-      return loc(rightFn(left));
-    } else {
-      return left;
-    }
+mysql_xor_expr
+  = head:mysql_and_expr tail:(__ XOR __ mysql_and_expr)* {
+    return createBinaryExprChain(head, tail);
   }
 
-_bigquery_comparison_expr_right
-  = ops:(__ bigquery_unary_comparison_op)+ {
-    return (expr) => createPostfixOpExprChain(expr, ops.map(read));
-  }
-  / tail:(__ bigquery_comparison_op __ sub_comparison_expr)+ {
-    return (head) => createBinaryExprChain(head, tail);
-  }
-  / tail:(__ in_op __ (paren$list$expr / paren$empty_list / sub_comparison_expr / unnest_expr))+ {
-    return (head) => createBinaryExprChain(head, tail);
-  }
-  / tail:(__ like_op __ (quantifier_expr / escape_expr))+ {
-    return (head) => createBinaryExprChain(head, tail);
-  }
-  / betweenKw:(__ between_op) begin:(__ sub_comparison_expr) andKw:(__ AND) end:(__ sub_comparison_expr) {
-    return (left) => ({
-      type: "between_expr",
-      left: left,
-      betweenKw: read(betweenKw),
-      begin: read(begin),
-      andKw: read(andKw),
-      end: read(end),
-    });
+mysql_and_expr
+  = head:mysql_not_expr tail:(__ (AND / "&&") __ mysql_not_expr)* {
+    return createBinaryExprChain(head, tail);
   }
 
-bigquery_unary_comparison_op
-  = kws:(IS __ UNKNOWN / IS __ NOT __ UNKNOWN) {
-    return read(kws);
+mysql_not_expr
+  = kw:NOT expr:(__ mysql_not_expr) {
+    return loc(createPrefixOpExpr(kw, read(expr)));
   }
-
-bigquery_comparison_op
-  = ">="
-  / ">"
-  / "<="
-  / "<>"
-  / "<"
-  / "="
-  / "!="
-  / is_distinct_from_op
-  / is_op
-  / regexp_op
+  / mysql_comparison_expr
 
 mysql_comparison_expr
   = left:sub_comparison_expr rightFn:_mysql_comparison_expr_right? {
@@ -7969,6 +7967,9 @@ mysql_comparison_op
   / regexp_op
   / op:(NOT __ RLIKE / RLIKE) { return read(op); }
 
+//
+// Shared expression rules
+//
 is_op
   = kws:(IS __ NOT / IS) { return read(kws); }
 
