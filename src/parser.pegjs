@@ -8266,7 +8266,7 @@ sqlite_multiplicative_expr
     }
 
 bigquery_multiplicative_expr
-  = head:collate_expr tail:(__ ("*" / "/" / "||")  __ collate_expr)* {
+  = head:negation_expr tail:(__ ("*" / "/" / "||")  __ negation_expr)* {
       return createBinaryExprChain(head, tail);
     }
 
@@ -8281,7 +8281,7 @@ mysql_bitwise_xor_expr
   }
 
 sqlite_concat_or_json_expr
-  = head:collate_expr tail:(__ ("||" / "->>" / "->")  __ collate_expr)* {
+  = head:sqlite_collate_expr tail:(__ ("||" / "->>" / "->")  __ sqlite_collate_expr)* {
       return createBinaryExprChain(head, tail);
     }
 
@@ -8295,13 +8295,17 @@ mysql_binary_expr
   = op:BINARY right:(__ mysql_binary_expr) {
     return loc(createPrefixOpExpr(op, read(right)));
   }
-  / collate_expr
+  / mysql_collate_expr
 
-collate_expr
-  = (&mysql / &sqlite) head:negation_expr tail:(__ COLLATE __ ident)* {
+sqlite_collate_expr
+  = head:negation_expr tail:(__ COLLATE __ ident)* {
     return createBinaryExprChain(head, tail);
   }
-  / !(&mysql / &sqlite) x:negation_expr { return x; }
+
+mysql_collate_expr
+  = head:negation_expr tail:(__ COLLATE __ ident)* {
+    return createBinaryExprChain(head, tail);
+  }
 
 negation_expr
   = op:negation_operator right:(__ negation_expr) {
