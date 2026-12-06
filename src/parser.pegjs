@@ -7971,7 +7971,7 @@ mysql_sounds_like_op
   = kws:(SOUNDS __ LIKE) { return read(kws); }
 
 mysql_full_text_match_expr
-  = mKw:MATCH cols:(__ paren$list$ident __) aKw:AGAINST args:(__ paren$full_text_match_args) {
+  = mKw:MATCH cols:(__ paren$list$ident __) aKw:AGAINST args:(__ paren$mysql_full_text_match_args) {
     return loc({
       type: "full_text_match_expr",
       matchKw: read(mKw),
@@ -8863,7 +8863,6 @@ paren$empty_list = .
 paren$entity_name = .
 paren$expr = .
 paren$extract_from = .
-paren$full_text_match_args = .
 paren$func_args = .
 paren$join_expr = .
 paren$list$alias$column = .
@@ -8898,6 +8897,7 @@ paren$list$table_option_postgresql = .
 paren$list$tablesample_arg = .
 paren$list$variable = .
 paren$list$view_column_definition = .
+paren$mysql_full_text_match_args = .
 paren$number_literal = .
 paren$pivot_for_in = .
 paren$postgresql_op = .
