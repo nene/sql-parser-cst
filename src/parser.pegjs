@@ -8266,7 +8266,7 @@ sqlite_multiplicative_expr
     }
 
 bigquery_multiplicative_expr
-  = head:negation_expr tail:(__ ("*" / "/" / "||")  __ negation_expr)* {
+  = head:bigquery_negation_expr tail:(__ ("*" / "/" / "||")  __ bigquery_negation_expr)* {
       return createBinaryExprChain(head, tail);
     }
 
@@ -8298,26 +8298,32 @@ mysql_binary_expr
   / mysql_collate_expr
 
 sqlite_collate_expr
-  = head:negation_expr tail:(__ COLLATE __ ident)* {
+  = head:sqlite_negation_expr tail:(__ COLLATE __ ident)* {
     return createBinaryExprChain(head, tail);
   }
 
 mysql_collate_expr
-  = head:negation_expr tail:(__ COLLATE __ ident)* {
+  = head:mysql_negation_expr tail:(__ COLLATE __ ident)* {
     return createBinaryExprChain(head, tail);
   }
 
-negation_expr
-  = op:negation_operator right:(__ negation_expr) {
+sqlite_negation_expr
+  = op:("-" / "+" / "~") right:(__ sqlite_negation_expr) {
     return loc(createPrefixOpExpr(op, read(right)));
   }
   / member_expr_or_func_call
 
-negation_operator
-  = "-"
-  / "+"
-  / !postgres op:"~" { return op; }
-  / &mysql op:"!" { return op; }
+bigquery_negation_expr
+  = op:("-" / "+" / "~") right:(__ bigquery_negation_expr) {
+    return loc(createPrefixOpExpr(op, read(right)));
+  }
+  / member_expr_or_func_call
+
+mysql_negation_expr
+  = op:("-" / "+" / "~" / "!") right:(__ mysql_negation_expr) {
+    return loc(createPrefixOpExpr(op, read(right)));
+  }
+  / member_expr_or_func_call
 
 member_expr_or_func_call
   = name:func_name_kw fnRight:(__ func_call_right) {
