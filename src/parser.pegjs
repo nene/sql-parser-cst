@@ -7651,7 +7651,7 @@ sqlite_not_expr
   / sqlite_comparison_expr
 
 sqlite_comparison_expr
-  = left:sub_comparison_expr rightFn:_sqlite_comparison_expr_right? {
+  = left:sqlite_numeric_comparison_expr rightFn:_sqlite_comparison_expr_right? {
     if (rightFn) {
       return loc(rightFn(left));
     } else {
@@ -7663,16 +7663,16 @@ _sqlite_comparison_expr_right
   = ops:(__ sqlite_unary_comparison_op)+ {
     return (expr) => createPostfixOpExprChain(expr, ops.map(read));
   }
-  / tail:(__ sqlite_comparison_op __ sub_comparison_expr)+ {
+  / tail:(__ sqlite_comparison_op __ sqlite_numeric_comparison_expr)+ {
     return (head) => createBinaryExprChain(head, tail);
   }
-  / tail:(__ in_op __ (paren$list$expr / paren$empty_list / sub_comparison_expr))+ {
+  / tail:(__ in_op __ (paren$list$expr / paren$empty_list / sqlite_numeric_comparison_expr))+ {
     return (head) => createBinaryExprChain(head, tail);
   }
   / tail:(__ like_op __ sqlite_escape_expr)+ {
     return (head) => createBinaryExprChain(head, tail);
   }
-  / betweenKw:(__ between_op) begin:(__ sub_comparison_expr) andKw:(__ AND) end:(__ sub_comparison_expr) {
+  / betweenKw:(__ between_op) begin:(__ sqlite_numeric_comparison_expr) andKw:(__ AND) end:(__ sqlite_numeric_comparison_expr) {
     return (left) => ({
       type: "between_expr",
       left: left,
@@ -7700,10 +7700,10 @@ sqlite_comparison_op
   / kws:(NOT __ (GLOB / MATCH) / GLOB / MATCH) { return read(kws); }
 
 sqlite_escape_expr
-  = left:sub_comparison_expr c1:__ op:ESCAPE c2:__ right:expr {
+  = left:sqlite_numeric_comparison_expr c1:__ op:ESCAPE c2:__ right:expr {
     return loc(createBinaryExpr(left, c1, op, c2, right));
   }
-  / sub_comparison_expr
+  / sqlite_numeric_comparison_expr
 
 /**
  * BigQuery expressions
@@ -7725,7 +7725,7 @@ bigquery_not_expr
   / bigquery_comparison_expr
 
 bigquery_comparison_expr
-  = left:sub_comparison_expr rightFn:_bigquery_comparison_expr_right? {
+  = left:bigquery_bitwise_or_expr rightFn:_bigquery_comparison_expr_right? {
     if (rightFn) {
       return loc(rightFn(left));
     } else {
@@ -7737,16 +7737,16 @@ _bigquery_comparison_expr_right
   = ops:(__ bigquery_unary_comparison_op)+ {
     return (expr) => createPostfixOpExprChain(expr, ops.map(read));
   }
-  / tail:(__ bigquery_comparison_op __ sub_comparison_expr)+ {
+  / tail:(__ bigquery_comparison_op __ bigquery_bitwise_or_expr)+ {
     return (head) => createBinaryExprChain(head, tail);
   }
-  / tail:(__ in_op __ (paren$list$expr / paren$empty_list / sub_comparison_expr / unnest_expr))+ {
+  / tail:(__ in_op __ (paren$list$expr / paren$empty_list / bigquery_bitwise_or_expr / unnest_expr))+ {
     return (head) => createBinaryExprChain(head, tail);
   }
   / tail:(__ like_op __ (quantifier_expr / bigquery_escape_expr))+ {
     return (head) => createBinaryExprChain(head, tail);
   }
-  / betweenKw:(__ between_op) begin:(__ sub_comparison_expr) andKw:(__ AND) end:(__ sub_comparison_expr) {
+  / betweenKw:(__ between_op) begin:(__ bigquery_bitwise_or_expr) andKw:(__ AND) end:(__ bigquery_bitwise_or_expr) {
     return (left) => ({
       type: "between_expr",
       left: left,
@@ -7775,10 +7775,10 @@ bigquery_comparison_op
   / regexp_op
 
 bigquery_escape_expr
-  = left:sub_comparison_expr c1:__ op:ESCAPE c2:__ right:expr {
+  = left:bigquery_bitwise_or_expr c1:__ op:ESCAPE c2:__ right:expr {
     return loc(createBinaryExpr(left, c1, op, c2, right));
   }
-  / sub_comparison_expr
+  / bigquery_bitwise_or_expr
 
 /**
  * PostgreSQL expressions
@@ -7850,7 +7850,7 @@ pg_comparison_op
   }
 
 pg_in_expr
-  = left:sub_comparison_expr rightFn:_pg_in_expr_right? {
+  = left:pg_other_expr rightFn:_pg_in_expr_right? {
     if (rightFn) {
       return loc(rightFn(left));
     } else {
@@ -7859,13 +7859,13 @@ pg_in_expr
   }
 
 _pg_in_expr_right
-  = tail:(__ in_op __ (paren$list$expr / sub_comparison_expr))+ {
+  = tail:(__ in_op __ (paren$list$expr / pg_other_expr))+ {
     return (head) => createBinaryExprChain(head, tail);
   }
   / c1:__ op:pg_like_op c2:__ right:pg_escape_expr {
     return (left) => createBinaryExpr(left, c1, op, c2, right);
   }
-  / betweenKw:(__ pg_between_op) begin:(__ sub_comparison_expr) andKw:(__ AND) end:(__ sub_comparison_expr) {
+  / betweenKw:(__ pg_between_op) begin:(__ pg_other_expr) andKw:(__ AND) end:(__ pg_other_expr) {
     return (left) => ({
       type: "between_expr",
       left: left,
@@ -7885,10 +7885,10 @@ pg_between_op
   = kws:(NOT __ BETWEEN __ SYMMETRIC / BETWEEN __ SYMMETRIC / NOT __ BETWEEN / BETWEEN) { return read(kws); }
 
 pg_escape_expr
-  = left:sub_comparison_expr c1:__ op:ESCAPE c2:__ right:expr {
+  = left:pg_other_expr c1:__ op:ESCAPE c2:__ right:expr {
     return loc(createBinaryExpr(left, c1, op, c2, right));
   }
-  / sub_comparison_expr
+  / pg_other_expr
 
 /**
  * MySQL expressions
@@ -7928,7 +7928,7 @@ mysql_not_expr
   / mysql_comparison_expr
 
 mysql_comparison_expr
-  = left:sub_comparison_expr rightFn:_mysql_comparison_expr_right? {
+  = left:mysql_bitwise_or_expr rightFn:_mysql_comparison_expr_right? {
     if (rightFn) {
       return loc(rightFn(left));
     } else {
@@ -7941,10 +7941,10 @@ _mysql_comparison_expr_right
   = ops:(__ mysql_unary_comparison_op)+ {
     return (expr) => createPostfixOpExprChain(expr, ops.map(read));
   }
-  / tail:(__ mysql_comparison_op __ (quantifier_expr / sub_comparison_expr))+ {
+  / tail:(__ mysql_comparison_op __ (quantifier_expr / mysql_bitwise_or_expr))+ {
     return (head) => createBinaryExprChain(head, tail);
   }
-  / tail:(__ in_op __ (paren$list$expr / paren$empty_list / sub_comparison_expr))+ {
+  / tail:(__ in_op __ (paren$list$expr / paren$empty_list / mysql_bitwise_or_expr))+ {
     return (head) => createBinaryExprChain(head, tail);
   }
   / tail:(__ like_op __ mysql_escape_expr)+ {
@@ -7953,10 +7953,10 @@ _mysql_comparison_expr_right
   / &only_mysql c1:__ op:(MEMBER __ OF) c2:__ right:paren$string_literal {
     return (left) => createBinaryExpr(left, c1, read(op), c2, right);
   }
-  / tail:(__ mysql_sounds_like_op __ sub_comparison_expr)+ {
+  / tail:(__ mysql_sounds_like_op __ mysql_bitwise_or_expr)+ {
     return (head) => createBinaryExprChain(head, tail);
   }
-  / betweenKw:(__ between_op) begin:(__ sub_comparison_expr) andKw:(__ AND) end:(__ sub_comparison_expr) {
+  / betweenKw:(__ between_op) begin:(__ mysql_bitwise_or_expr) andKw:(__ AND) end:(__ mysql_bitwise_or_expr) {
     return (left) => ({
       type: "between_expr",
       left: left,
@@ -7986,10 +7986,10 @@ mysql_comparison_op
   / op:(NOT __ RLIKE / RLIKE) { return read(op); }
 
 mysql_escape_expr
-  = left:sub_comparison_expr c1:__ op:ESCAPE c2:__ right:expr {
+  = left:mysql_bitwise_or_expr c1:__ op:ESCAPE c2:__ right:expr {
     return loc(createBinaryExpr(left, c1, op, c2, right));
   }
-  / sub_comparison_expr
+  / mysql_bitwise_or_expr
 
 mysql_sounds_like_op
   = kws:(SOUNDS __ LIKE) { return read(kws); }
@@ -8006,7 +8006,7 @@ mysql_full_text_match_expr
   }
 
 mysql_full_text_match_args
-  = expr:sub_comparison_expr mod:(__ mysql_full_text_modifier)? {
+  = expr:mysql_bitwise_or_expr mod:(__ mysql_full_text_modifier)? {
     return loc({
       type: "full_text_match_args",
       expr,
@@ -8063,12 +8063,6 @@ quantifier_expr
  * PostgreSQL though supports any kind of custom operator in this place,
  * and they all have the same precedence.
  */
-sub_comparison_expr
-  = &sqlite x:sqlite_numeric_comparison_expr { return x; }
-  / &bigquery x:bigquery_bitwise_or_expr { return x; }
-  / &mysql x:mysql_bitwise_or_expr { return x; }
-  / &postgres x:pg_other_expr { return x; }
-
 pg_other_expr
   = head:pg_other_unary_expr tail:(__ (pg_other_op / postgresql_operator_expr)  __ pg_other_unary_expr)* {
     return createBinaryExprChain(head, tail);
