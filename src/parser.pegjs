@@ -8261,12 +8261,12 @@ additive_operator
   = "+" / "-"
 
 sqlite_multiplicative_expr
-  = head:concat_or_json_expr tail:(__ ("*" / "/" / "%" / DIV / MOD)  __ concat_or_json_expr)* {
+  = head:sqlite_concat_or_json_expr tail:(__ ("*" / "/" / "%" / DIV / MOD)  __ sqlite_concat_or_json_expr)* {
       return createBinaryExprChain(head, tail);
     }
 
 bigquery_multiplicative_expr
-  = head:concat_or_json_expr tail:(__ ("*" / "/" / "||")  __ concat_or_json_expr)* {
+  = head:collate_expr tail:(__ ("*" / "/" / "||")  __ collate_expr)* {
       return createBinaryExprChain(head, tail);
     }
 
@@ -8276,22 +8276,23 @@ mysql_multiplicative_expr
     }
 
 mysql_bitwise_xor_expr
-  = head:concat_or_json_expr tail:(__ "^"  __ concat_or_json_expr)* {
+  = head:mysql_json_expr tail:(__ "^"  __ mysql_json_expr)* {
     return createBinaryExprChain(head, tail);
   }
 
-concat_or_json_expr
-  = head:binary_expr tail:(__ concat_or_json_op  __ binary_expr)* {
+sqlite_concat_or_json_expr
+  = head:collate_expr tail:(__ ("||" / "->>" / "->")  __ collate_expr)* {
       return createBinaryExprChain(head, tail);
     }
 
-concat_or_json_op
-  = &sqlite op:"||" { return op; }
-  / (&sqlite / &only_mysql) op:"->>" { return op; }
-  / (&sqlite / &only_mysql) op:"->" { return op; }
+mysql_json_expr
+  = &only_mysql head:mysql_binary_expr tail:(__ ("->>" / "->")  __ mysql_binary_expr)* {
+      return createBinaryExprChain(head, tail);
+    }
+  / &only_mariadb x:mysql_binary_expr { return x; }
 
-binary_expr
-  = &mysql op:BINARY right:(__ binary_expr) {
+mysql_binary_expr
+  = op:BINARY right:(__ mysql_binary_expr) {
     return loc(createPrefixOpExpr(op, read(right)));
   }
   / collate_expr
