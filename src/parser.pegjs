@@ -7917,7 +7917,7 @@ mysql_comparison_expr
       return left;
     }
   }
-  / full_text_match_expr
+  / mysql_full_text_match_expr
 
 _mysql_comparison_expr_right
   = ops:(__ mysql_unary_comparison_op)+ {
@@ -7967,6 +7967,34 @@ mysql_comparison_op
   / regexp_op
   / op:(NOT __ RLIKE / RLIKE) { return read(op); }
 
+mysql_full_text_match_expr
+  = mKw:MATCH cols:(__ paren$list$ident __) aKw:AGAINST args:(__ paren$full_text_match_args) {
+    return loc({
+      type: "full_text_match_expr",
+      matchKw: read(mKw),
+      columns: read(cols),
+      againstKw: read(aKw),
+      args: read(args),
+    });
+  }
+
+mysql_full_text_match_args
+  = expr:sub_comparison_expr mod:(__ mysql_full_text_modifier)? {
+    return loc({
+      type: "full_text_match_args",
+      expr,
+      modifier: read(mod),
+    });
+  }
+
+mysql_full_text_modifier
+  = mod:(IN __ NATURAL __ LANGUAGE __ MODE __ WITH __ QUERY __ EXPANSION
+  / IN __ NATURAL __ LANGUAGE __ MODE
+  / IN __ BOOLEAN __ MODE
+  / WITH __ QUERY __ EXPANSION) {
+    return read(mod);
+  }
+
 //
 // Shared expression rules
 //
@@ -8004,34 +8032,6 @@ quantifier_expr
       quantifierKw: read(op),
       expr,
     });
-  }
-
-full_text_match_expr
-  = mKw:MATCH cols:(__ paren$list$ident __) aKw:AGAINST args:(__ paren$full_text_match_args) {
-    return loc({
-      type: "full_text_match_expr",
-      matchKw: read(mKw),
-      columns: read(cols),
-      againstKw: read(aKw),
-      args: read(args),
-    });
-  }
-
-full_text_match_args
-  = expr:sub_comparison_expr mod:(__ full_text_modifier)? {
-    return loc({
-      type: "full_text_match_args",
-      expr,
-      modifier: read(mod),
-    });
-  }
-
-full_text_modifier
-  = mod:(IN __ NATURAL __ LANGUAGE __ MODE __ WITH __ QUERY __ EXPANSION
-  / IN __ NATURAL __ LANGUAGE __ MODE
-  / IN __ BOOLEAN __ MODE
-  / WITH __ QUERY __ EXPANSION) {
-    return read(mod);
   }
 
 /**
