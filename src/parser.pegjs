@@ -7705,6 +7705,43 @@ sqlite_escape_expr
   }
   / sqlite_numeric_comparison_expr
 
+sqlite_numeric_comparison_expr
+  = head:sqlite_bitwise_expr tail:(__ (">=" / ">" / "<=" / "<") __ sqlite_bitwise_expr)* {
+    return createBinaryExprChain(head, tail);
+  }
+
+sqlite_bitwise_expr
+  = head:sqlite_additive_expr tail:(__ ("|" / "&" / "<<" / ">>")   __ sqlite_additive_expr)* {
+    return createBinaryExprChain(head, tail);
+  }
+
+sqlite_additive_expr
+  = head:sqlite_multiplicative_expr tail:(__ ("+" / "-")  __ sqlite_multiplicative_expr)* {
+    return createBinaryExprChain(head, tail);
+  }
+
+sqlite_multiplicative_expr
+  = head:sqlite_concat_or_json_expr tail:(__ ("*" / "/" / "%" / DIV / MOD)  __ sqlite_concat_or_json_expr)* {
+      return createBinaryExprChain(head, tail);
+    }
+
+sqlite_concat_or_json_expr
+  = head:sqlite_collate_expr tail:(__ ("||" / "->>" / "->")  __ sqlite_collate_expr)* {
+      return createBinaryExprChain(head, tail);
+    }
+
+sqlite_collate_expr
+  = head:sqlite_negation_expr tail:(__ COLLATE __ ident)* {
+    return createBinaryExprChain(head, tail);
+  }
+
+sqlite_negation_expr
+  = op:("-" / "+" / "~") right:(__ sqlite_negation_expr) {
+    return loc(createPrefixOpExpr(op, read(right)));
+  }
+  / member_expr_or_func_call
+
+
 /**
  * BigQuery expressions
  */
@@ -7779,6 +7816,43 @@ bigquery_escape_expr
     return loc(createBinaryExpr(left, c1, op, c2, right));
   }
   / bigquery_bitwise_or_expr
+
+bigquery_bitwise_or_expr
+  = head:bigquery_bitwise_xor_expr tail:(__ "|"  __ bigquery_bitwise_xor_expr)* {
+    return createBinaryExprChain(head, tail);
+  }
+
+bigquery_bitwise_xor_expr
+  = head:bigquery_bitwise_and_expr tail:(__ "^"  __ bigquery_bitwise_and_expr)* {
+    return createBinaryExprChain(head, tail);
+  }
+
+bigquery_bitwise_and_expr
+  = head:bigquery_bit_shift_expr tail:(__ "&"  __ bigquery_bit_shift_expr)* {
+    return createBinaryExprChain(head, tail);
+  }
+
+bigquery_bit_shift_expr
+  = head:bigquery_additive_expr tail:(__ (">>" / "<<")  __ bigquery_additive_expr)* {
+    return createBinaryExprChain(head, tail);
+  }
+
+bigquery_additive_expr
+  = head:bigquery_multiplicative_expr tail:(__ ("+" / "-")  __ bigquery_multiplicative_expr)* {
+    return createBinaryExprChain(head, tail);
+  }
+
+bigquery_multiplicative_expr
+  = head:bigquery_negation_expr tail:(__ ("*" / "/" / "||")  __ bigquery_negation_expr)* {
+      return createBinaryExprChain(head, tail);
+    }
+
+bigquery_negation_expr
+  = op:("-" / "+" / "~") right:(__ bigquery_negation_expr) {
+    return loc(createPrefixOpExpr(op, read(right)));
+  }
+  / member_expr_or_func_call
+
 
 /**
  * PostgreSQL expressions
@@ -7890,179 +7964,6 @@ pg_escape_expr
   }
   / pg_other_expr
 
-/**
- * MySQL expressions
- */
-mysql_assign_expr
-  = left:mysql_or_expr createAssignOp:_mysql_assign_expr_right? {
-    if (createAssignOp) {
-      return loc(createAssignOp(left));
-    } else {
-      return left;
-    }
-  }
-
-_mysql_assign_expr_right
-  = c1:__ op:":=" c2:__ right:mysql_assign_expr {
-    return (left) => createBinaryExpr(left, c1, op, c2, right);
-  }
-
-mysql_or_expr = head:mysql_xor_expr tail:(__ (OR / "||") __ mysql_xor_expr)* {
-    return createBinaryExprChain(head, tail);
-  }
-
-mysql_xor_expr
-  = head:mysql_and_expr tail:(__ XOR __ mysql_and_expr)* {
-    return createBinaryExprChain(head, tail);
-  }
-
-mysql_and_expr
-  = head:mysql_not_expr tail:(__ (AND / "&&") __ mysql_not_expr)* {
-    return createBinaryExprChain(head, tail);
-  }
-
-mysql_not_expr
-  = kw:NOT expr:(__ mysql_not_expr) {
-    return loc(createPrefixOpExpr(kw, read(expr)));
-  }
-  / mysql_comparison_expr
-
-mysql_comparison_expr
-  = left:mysql_bitwise_or_expr rightFn:_mysql_comparison_expr_right? {
-    if (rightFn) {
-      return loc(rightFn(left));
-    } else {
-      return left;
-    }
-  }
-  / mysql_full_text_match_expr
-
-_mysql_comparison_expr_right
-  = ops:(__ mysql_unary_comparison_op)+ {
-    return (expr) => createPostfixOpExprChain(expr, ops.map(read));
-  }
-  / tail:(__ mysql_comparison_op __ (quantifier_expr / mysql_bitwise_or_expr))+ {
-    return (head) => createBinaryExprChain(head, tail);
-  }
-  / tail:(__ in_op __ (paren$list$expr / paren$empty_list / mysql_bitwise_or_expr))+ {
-    return (head) => createBinaryExprChain(head, tail);
-  }
-  / tail:(__ like_op __ mysql_escape_expr)+ {
-    return (head) => createBinaryExprChain(head, tail);
-  }
-  / &only_mysql c1:__ op:(MEMBER __ OF) c2:__ right:paren$string_literal {
-    return (left) => createBinaryExpr(left, c1, read(op), c2, right);
-  }
-  / tail:(__ mysql_sounds_like_op __ mysql_bitwise_or_expr)+ {
-    return (head) => createBinaryExprChain(head, tail);
-  }
-  / betweenKw:(__ between_op) begin:(__ mysql_bitwise_or_expr) andKw:(__ AND) end:(__ mysql_bitwise_or_expr) {
-    return (left) => ({
-      type: "between_expr",
-      left: left,
-      betweenKw: read(betweenKw),
-      begin: read(begin),
-      andKw: read(andKw),
-      end: read(end),
-    });
-  }
-
-mysql_unary_comparison_op
-  = kws:(IS __ UNKNOWN / IS __ NOT __ UNKNOWN) {
-    return read(kws);
-  }
-
-mysql_comparison_op
-  = "<=>"
-  / ">="
-  / ">"
-  / "<="
-  / "<>"
-  / "<"
-  / "="
-  / "!="
-  / is_op
-  / regexp_op
-  / op:(NOT __ RLIKE / RLIKE) { return read(op); }
-
-mysql_escape_expr
-  = left:mysql_bitwise_or_expr c1:__ op:ESCAPE c2:__ right:expr {
-    return loc(createBinaryExpr(left, c1, op, c2, right));
-  }
-  / mysql_bitwise_or_expr
-
-mysql_sounds_like_op
-  = kws:(SOUNDS __ LIKE) { return read(kws); }
-
-mysql_full_text_match_expr
-  = mKw:MATCH cols:(__ paren$list$ident __) aKw:AGAINST args:(__ paren$mysql_full_text_match_args) {
-    return loc({
-      type: "full_text_match_expr",
-      matchKw: read(mKw),
-      columns: read(cols),
-      againstKw: read(aKw),
-      args: read(args),
-    });
-  }
-
-mysql_full_text_match_args
-  = expr:mysql_bitwise_or_expr mod:(__ mysql_full_text_modifier)? {
-    return loc({
-      type: "full_text_match_args",
-      expr,
-      modifier: read(mod),
-    });
-  }
-
-mysql_full_text_modifier
-  = mod:(IN __ NATURAL __ LANGUAGE __ MODE __ WITH __ QUERY __ EXPANSION
-  / IN __ NATURAL __ LANGUAGE __ MODE
-  / IN __ BOOLEAN __ MODE
-  / WITH __ QUERY __ EXPANSION) {
-    return read(mod);
-  }
-
-//
-// Shared expression rules
-//
-is_op
-  = kws:(IS __ NOT / IS) { return read(kws); }
-
-is_distinct_from_op
-  = kws:(IS __ NOT __ DISTINCT __ FROM / IS __ DISTINCT __ FROM) { return read(kws); }
-
-regexp_op
-  = kws:(NOT __ REGEXP / REGEXP) { return read(kws); }
-
-in_op
-  = kws:(NOT __ IN / IN) { return read(kws); }
-
-like_op
-  = kws:(NOT __ LIKE / LIKE) { return read(kws); }
-
-between_op
-  = kws:(NOT __ BETWEEN / BETWEEN) { return read(kws); }
-
-quantifier_expr
-  = op:((ANY / SOME / ALL) __) expr:(paren$compound_select_stmt / paren$list$expr) {
-    return loc({
-      type: "quantifier_expr",
-      quantifierKw: read(op),
-      expr,
-    });
-  }
-
-/**
- * There's a variation in which sort of expressions come next
- * in precedence order after the comparison expressions (>, <, =, IN, IS, ...),
- * but before the additive (+ / -) expressions.
- *
- * For most dialects these are bitwise operators: |, &, ^, <<, >>
- * which come in the order of precedence: OR < XOR < AND < SHIFT.
- *
- * PostgreSQL though supports any kind of custom operator in this place,
- * and they all have the same precedence.
- */
 pg_other_expr
   = head:pg_other_unary_expr tail:(__ (pg_other_op / postgresql_operator_expr)  __ pg_other_unary_expr)* {
     return createBinaryExprChain(head, tail);
@@ -8210,33 +8111,140 @@ pg_cast_operator_expr
     return createCastOperatorExprChain(head, tail);
   }
 
-sqlite_numeric_comparison_expr
-  = head:sqlite_bitwise_expr tail:(__ (">=" / ">" / "<=" / "<") __ sqlite_bitwise_expr)* {
+/**
+ * MySQL expressions
+ */
+mysql_assign_expr
+  = left:mysql_or_expr createAssignOp:_mysql_assign_expr_right? {
+    if (createAssignOp) {
+      return loc(createAssignOp(left));
+    } else {
+      return left;
+    }
+  }
+
+_mysql_assign_expr_right
+  = c1:__ op:":=" c2:__ right:mysql_assign_expr {
+    return (left) => createBinaryExpr(left, c1, op, c2, right);
+  }
+
+mysql_or_expr = head:mysql_xor_expr tail:(__ (OR / "||") __ mysql_xor_expr)* {
     return createBinaryExprChain(head, tail);
   }
 
-sqlite_bitwise_expr
-  = head:sqlite_additive_expr tail:(__ ("|" / "&" / "<<" / ">>")   __ sqlite_additive_expr)* {
+mysql_xor_expr
+  = head:mysql_and_expr tail:(__ XOR __ mysql_and_expr)* {
     return createBinaryExprChain(head, tail);
   }
 
-bigquery_bitwise_or_expr
-  = head:bigquery_bitwise_xor_expr tail:(__ "|"  __ bigquery_bitwise_xor_expr)* {
+mysql_and_expr
+  = head:mysql_not_expr tail:(__ (AND / "&&") __ mysql_not_expr)* {
     return createBinaryExprChain(head, tail);
   }
 
-bigquery_bitwise_xor_expr
-  = head:bigquery_bitwise_and_expr tail:(__ "^"  __ bigquery_bitwise_and_expr)* {
-    return createBinaryExprChain(head, tail);
+mysql_not_expr
+  = kw:NOT expr:(__ mysql_not_expr) {
+    return loc(createPrefixOpExpr(kw, read(expr)));
+  }
+  / mysql_comparison_expr
+
+mysql_comparison_expr
+  = left:mysql_bitwise_or_expr rightFn:_mysql_comparison_expr_right? {
+    if (rightFn) {
+      return loc(rightFn(left));
+    } else {
+      return left;
+    }
+  }
+  / mysql_full_text_match_expr
+
+_mysql_comparison_expr_right
+  = ops:(__ mysql_unary_comparison_op)+ {
+    return (expr) => createPostfixOpExprChain(expr, ops.map(read));
+  }
+  / tail:(__ mysql_comparison_op __ (quantifier_expr / mysql_bitwise_or_expr))+ {
+    return (head) => createBinaryExprChain(head, tail);
+  }
+  / tail:(__ in_op __ (paren$list$expr / paren$empty_list / mysql_bitwise_or_expr))+ {
+    return (head) => createBinaryExprChain(head, tail);
+  }
+  / tail:(__ like_op __ mysql_escape_expr)+ {
+    return (head) => createBinaryExprChain(head, tail);
+  }
+  / &only_mysql c1:__ op:(MEMBER __ OF) c2:__ right:paren$string_literal {
+    return (left) => createBinaryExpr(left, c1, read(op), c2, right);
+  }
+  / tail:(__ mysql_sounds_like_op __ mysql_bitwise_or_expr)+ {
+    return (head) => createBinaryExprChain(head, tail);
+  }
+  / betweenKw:(__ between_op) begin:(__ mysql_bitwise_or_expr) andKw:(__ AND) end:(__ mysql_bitwise_or_expr) {
+    return (left) => ({
+      type: "between_expr",
+      left: left,
+      betweenKw: read(betweenKw),
+      begin: read(begin),
+      andKw: read(andKw),
+      end: read(end),
+    });
+  }
+
+mysql_unary_comparison_op
+  = kws:(IS __ UNKNOWN / IS __ NOT __ UNKNOWN) {
+    return read(kws);
+  }
+
+mysql_comparison_op
+  = "<=>"
+  / ">="
+  / ">"
+  / "<="
+  / "<>"
+  / "<"
+  / "="
+  / "!="
+  / is_op
+  / regexp_op
+  / op:(NOT __ RLIKE / RLIKE) { return read(op); }
+
+mysql_escape_expr
+  = left:mysql_bitwise_or_expr c1:__ op:ESCAPE c2:__ right:expr {
+    return loc(createBinaryExpr(left, c1, op, c2, right));
+  }
+  / mysql_bitwise_or_expr
+
+mysql_sounds_like_op
+  = kws:(SOUNDS __ LIKE) { return read(kws); }
+
+mysql_full_text_match_expr
+  = mKw:MATCH cols:(__ paren$list$ident __) aKw:AGAINST args:(__ paren$mysql_full_text_match_args) {
+    return loc({
+      type: "full_text_match_expr",
+      matchKw: read(mKw),
+      columns: read(cols),
+      againstKw: read(aKw),
+      args: read(args),
+    });
+  }
+
+mysql_full_text_match_args
+  = expr:mysql_bitwise_or_expr mod:(__ mysql_full_text_modifier)? {
+    return loc({
+      type: "full_text_match_args",
+      expr,
+      modifier: read(mod),
+    });
+  }
+
+mysql_full_text_modifier
+  = mod:(IN __ NATURAL __ LANGUAGE __ MODE __ WITH __ QUERY __ EXPANSION
+  / IN __ NATURAL __ LANGUAGE __ MODE
+  / IN __ BOOLEAN __ MODE
+  / WITH __ QUERY __ EXPANSION) {
+    return read(mod);
   }
 
 mysql_bitwise_or_expr
   = head:mysql_bitwise_and_expr tail:(__ "|"  __ mysql_bitwise_and_expr)* {
-    return createBinaryExprChain(head, tail);
-  }
-
-bigquery_bitwise_and_expr
-  = head:bigquery_bit_shift_expr tail:(__ "&"  __ bigquery_bit_shift_expr)* {
     return createBinaryExprChain(head, tail);
   }
 
@@ -8245,43 +8253,15 @@ mysql_bitwise_and_expr
     return createBinaryExprChain(head, tail);
   }
 
-bigquery_bit_shift_expr
-  = head:bigquery_additive_expr tail:(__ (">>" / "<<")  __ bigquery_additive_expr)* {
-    return createBinaryExprChain(head, tail);
-  }
-
 mysql_bit_shift_expr
   = head:mysql_additive_expr tail:(__ (">>" / "<<")  __ mysql_additive_expr)* {
     return createBinaryExprChain(head, tail);
   }
 
-sqlite_additive_expr
-  = head:sqlite_multiplicative_expr tail:(__ additive_operator  __ sqlite_multiplicative_expr)* {
-    return createBinaryExprChain(head, tail);
-  }
-
-bigquery_additive_expr
-  = head:bigquery_multiplicative_expr tail:(__ additive_operator  __ bigquery_multiplicative_expr)* {
-    return createBinaryExprChain(head, tail);
-  }
-
 mysql_additive_expr
-  = head:mysql_multiplicative_expr tail:(__ additive_operator  __ mysql_multiplicative_expr)* {
+  = head:mysql_multiplicative_expr tail:(__ ("+" / "-")  __ mysql_multiplicative_expr)* {
     return createBinaryExprChain(head, tail);
   }
-
-additive_operator
-  = "+" / "-"
-
-sqlite_multiplicative_expr
-  = head:sqlite_concat_or_json_expr tail:(__ ("*" / "/" / "%" / DIV / MOD)  __ sqlite_concat_or_json_expr)* {
-      return createBinaryExprChain(head, tail);
-    }
-
-bigquery_multiplicative_expr
-  = head:bigquery_negation_expr tail:(__ ("*" / "/" / "||")  __ bigquery_negation_expr)* {
-      return createBinaryExprChain(head, tail);
-    }
 
 mysql_multiplicative_expr
   = head:mysql_bitwise_xor_expr tail:(__ ("*" / "/" / "%" / DIV / MOD)  __ mysql_bitwise_xor_expr)* {
@@ -8292,11 +8272,6 @@ mysql_bitwise_xor_expr
   = head:mysql_json_expr tail:(__ "^"  __ mysql_json_expr)* {
     return createBinaryExprChain(head, tail);
   }
-
-sqlite_concat_or_json_expr
-  = head:sqlite_collate_expr tail:(__ ("||" / "->>" / "->")  __ sqlite_collate_expr)* {
-      return createBinaryExprChain(head, tail);
-    }
 
 mysql_json_expr
   = &only_mysql head:mysql_binary_expr tail:(__ ("->>" / "->")  __ mysql_binary_expr)* {
@@ -8310,27 +8285,10 @@ mysql_binary_expr
   }
   / mysql_collate_expr
 
-sqlite_collate_expr
-  = head:sqlite_negation_expr tail:(__ COLLATE __ ident)* {
-    return createBinaryExprChain(head, tail);
-  }
-
 mysql_collate_expr
   = head:mysql_negation_expr tail:(__ COLLATE __ ident)* {
     return createBinaryExprChain(head, tail);
   }
-
-sqlite_negation_expr
-  = op:("-" / "+" / "~") right:(__ sqlite_negation_expr) {
-    return loc(createPrefixOpExpr(op, read(right)));
-  }
-  / member_expr_or_func_call
-
-bigquery_negation_expr
-  = op:("-" / "+" / "~") right:(__ bigquery_negation_expr) {
-    return loc(createPrefixOpExpr(op, read(right)));
-  }
-  / member_expr_or_func_call
 
 mysql_negation_expr
   = op:("-" / "+" / "~") right:(__ mysql_negation_expr) {
@@ -8344,6 +8302,40 @@ mysql_exclamation_mark_not_expr
   }
   / member_expr_or_func_call
 
+
+//
+// Shared expression rules
+//
+is_op
+  = kws:(IS __ NOT / IS) { return read(kws); }
+
+is_distinct_from_op
+  = kws:(IS __ NOT __ DISTINCT __ FROM / IS __ DISTINCT __ FROM) { return read(kws); }
+
+regexp_op
+  = kws:(NOT __ REGEXP / REGEXP) { return read(kws); }
+
+in_op
+  = kws:(NOT __ IN / IN) { return read(kws); }
+
+like_op
+  = kws:(NOT __ LIKE / LIKE) { return read(kws); }
+
+between_op
+  = kws:(NOT __ BETWEEN / BETWEEN) { return read(kws); }
+
+quantifier_expr
+  = op:((ANY / SOME / ALL) __) expr:(paren$compound_select_stmt / paren$list$expr) {
+    return loc({
+      type: "quantifier_expr",
+      quantifierKw: read(op),
+      expr,
+    });
+  }
+
+/**
+ * member.expr or func().call()
+ */
 member_expr_or_func_call
   = name:func_name_kw fnRight:(__ func_call_right) {
     return loc(createFuncCall(name, fnRight));
