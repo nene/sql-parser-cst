@@ -8203,7 +8203,7 @@ sqlite_numeric_comparison_expr
   }
 
 sqlite_bitwise_expr
-  = head:additive_expr tail:(__ ("|" / "&" / "<<" / ">>")   __ additive_expr)* {
+  = head:sqlite_additive_expr tail:(__ ("|" / "&" / "<<" / ">>")   __ sqlite_additive_expr)* {
     return createBinaryExprChain(head, tail);
   }
 
@@ -8233,42 +8233,52 @@ mysql_bitwise_and_expr
   }
 
 bigquery_bit_shift_expr
-  = head:additive_expr tail:(__ (">>" / "<<")  __ additive_expr)* {
+  = head:bigquery_additive_expr tail:(__ (">>" / "<<")  __ bigquery_additive_expr)* {
     return createBinaryExprChain(head, tail);
   }
 
 mysql_bit_shift_expr
-  = head:additive_expr tail:(__ (">>" / "<<")  __ additive_expr)* {
+  = head:mysql_additive_expr tail:(__ (">>" / "<<")  __ mysql_additive_expr)* {
     return createBinaryExprChain(head, tail);
   }
 
-additive_expr
-  = head: multiplicative_expr
-    tail:(__ additive_operator  __ multiplicative_expr)* {
-      return createBinaryExprChain(head, tail);
-    }
+sqlite_additive_expr
+  = head:sqlite_multiplicative_expr tail:(__ additive_operator  __ sqlite_multiplicative_expr)* {
+    return createBinaryExprChain(head, tail);
+  }
+
+bigquery_additive_expr
+  = head:bigquery_multiplicative_expr tail:(__ additive_operator  __ bigquery_multiplicative_expr)* {
+    return createBinaryExprChain(head, tail);
+  }
+
+mysql_additive_expr
+  = head:mysql_multiplicative_expr tail:(__ additive_operator  __ mysql_multiplicative_expr)* {
+    return createBinaryExprChain(head, tail);
+  }
 
 additive_operator
   = "+" / "-"
 
-multiplicative_expr
-  = head:mysql_bitwise_xor_expr tail:(__ multiplicative_operator  __ mysql_bitwise_xor_expr)* {
+sqlite_multiplicative_expr
+  = head:concat_or_json_expr tail:(__ ("*" / "/" / "%" / DIV / MOD)  __ concat_or_json_expr)* {
       return createBinaryExprChain(head, tail);
     }
 
-multiplicative_operator
-  = "*"
-  / "/"
-  / (&mysql / &sqlite) op:"%" { return op; }
-  / (&mysql / &sqlite) op:DIV { return op; }
-  / (&mysql / &sqlite) op:MOD { return op; }
-  / &bigquery op:"||" { return op; }
+bigquery_multiplicative_expr
+  = head:concat_or_json_expr tail:(__ ("*" / "/" / "||")  __ concat_or_json_expr)* {
+      return createBinaryExprChain(head, tail);
+    }
+
+mysql_multiplicative_expr
+  = head:mysql_bitwise_xor_expr tail:(__ ("*" / "/" / "%" / DIV / MOD)  __ mysql_bitwise_xor_expr)* {
+      return createBinaryExprChain(head, tail);
+    }
 
 mysql_bitwise_xor_expr
-  = &mysql head:concat_or_json_expr tail:(__ "^"  __ concat_or_json_expr)* {
+  = head:concat_or_json_expr tail:(__ "^"  __ concat_or_json_expr)* {
     return createBinaryExprChain(head, tail);
   }
-  / !mysql x:concat_or_json_expr { return x; }
 
 concat_or_json_expr
   = head:binary_expr tail:(__ concat_or_json_op  __ binary_expr)* {
