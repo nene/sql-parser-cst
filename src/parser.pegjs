@@ -7935,7 +7935,7 @@ _mysql_comparison_expr_right
   / &only_mysql c1:__ op:(MEMBER __ OF) c2:__ right:paren$string_literal {
     return (left) => createBinaryExpr(left, c1, read(op), c2, right);
   }
-  / tail:(__ sounds_like_op __ sub_comparison_expr)+ {
+  / tail:(__ mysql_sounds_like_op __ sub_comparison_expr)+ {
     return (head) => createBinaryExprChain(head, tail);
   }
   / betweenKw:(__ between_op) begin:(__ sub_comparison_expr) andKw:(__ AND) end:(__ sub_comparison_expr) {
@@ -7966,6 +7966,9 @@ mysql_comparison_op
   / is_op
   / regexp_op
   / op:(NOT __ RLIKE / RLIKE) { return read(op); }
+
+mysql_sounds_like_op
+  = kws:(SOUNDS __ LIKE) { return read(kws); }
 
 mysql_full_text_match_expr
   = mKw:MATCH cols:(__ paren$list$ident __) aKw:AGAINST args:(__ paren$full_text_match_args) {
@@ -8012,9 +8015,6 @@ in_op
 
 like_op
   = kws:(NOT __ LIKE / LIKE) { return read(kws); }
-
-sounds_like_op
-  = kws:(SOUNDS __ LIKE) { return read(kws); }
 
 escape_expr
   = left:sub_comparison_expr c1:__ op:ESCAPE c2:__ right:expr {
