@@ -48,6 +48,10 @@ describe("operator precedence", () => {
       expect(showPrecedence(`5 + 2 >> 3 - 1`)).toBe(`((5 + 2) >> (3 - 1))`);
     });
 
+    it("bitwise operators have the same precedence", () => {
+      expect(showPrecedence(`5 | 2 & 3 >> 1`)).toBe(`(((5 | 2) & 3) >> 1)`);
+    });
+
     it("bitwise operators > numeric comparison", () => {
       expect(showPrecedence(`5 | 2 > 3 >> 1`)).toBe(`((5 | 2) > (3 >> 1))`);
       expect(showPrecedence(`5 <= 2 & 3`)).toBe(`(5 <= (2 & 3))`);

@@ -8045,8 +8045,9 @@ full_text_modifier
  * and they all have the same precedence.
  */
 sub_comparison_expr
-  = !(&postgres / &sqlite) x:bitwise_or_expr { return x; }
-  / &sqlite x:sqlite_numeric_comparison_expr { return x; }
+  = &sqlite x:sqlite_numeric_comparison_expr { return x; }
+  / &bigquery x:bigquery_bitwise_or_expr { return x; }
+  / &mysql x:mysql_bitwise_or_expr { return x; }
   / &postgres x:pg_other_expr { return x; }
 
 pg_other_expr
@@ -8197,27 +8198,46 @@ pg_cast_operator_expr
   }
 
 sqlite_numeric_comparison_expr
-  = head:bitwise_or_expr tail:(__ (">=" / ">" / "<=" / "<") __ bitwise_or_expr)* {
+  = head:sqlite_bitwise_expr tail:(__ (">=" / ">" / "<=" / "<") __ sqlite_bitwise_expr)* {
     return createBinaryExprChain(head, tail);
   }
 
-bitwise_or_expr
+sqlite_bitwise_expr
+  = head:additive_expr tail:(__ ("|" / "&" / "<<" / ">>")   __ additive_expr)* {
+    return createBinaryExprChain(head, tail);
+  }
+
+bigquery_bitwise_or_expr
   = head:bigquery_bitwise_xor_expr tail:(__ "|"  __ bigquery_bitwise_xor_expr)* {
     return createBinaryExprChain(head, tail);
   }
 
 bigquery_bitwise_xor_expr
-  = &bigquery head:bitwise_and_expr tail:(__ "^"  __ bitwise_and_expr)* {
-    return createBinaryExprChain(head, tail);
-  }
-  / !bigquery x:bitwise_and_expr { return x; }
-
-bitwise_and_expr
-  = head:bit_shift_expr tail:(__ "&"  __ bit_shift_expr)* {
+  = head:bigquery_bitwise_and_expr tail:(__ "^"  __ bigquery_bitwise_and_expr)* {
     return createBinaryExprChain(head, tail);
   }
 
-bit_shift_expr
+mysql_bitwise_or_expr
+  = head:mysql_bitwise_and_expr tail:(__ "|"  __ mysql_bitwise_and_expr)* {
+    return createBinaryExprChain(head, tail);
+  }
+
+bigquery_bitwise_and_expr
+  = head:bigquery_bit_shift_expr tail:(__ "&"  __ bigquery_bit_shift_expr)* {
+    return createBinaryExprChain(head, tail);
+  }
+
+mysql_bitwise_and_expr
+  = head:mysql_bit_shift_expr tail:(__ "&"  __ mysql_bit_shift_expr)* {
+    return createBinaryExprChain(head, tail);
+  }
+
+bigquery_bit_shift_expr
+  = head:additive_expr tail:(__ (">>" / "<<")  __ additive_expr)* {
+    return createBinaryExprChain(head, tail);
+  }
+
+mysql_bit_shift_expr
   = head:additive_expr tail:(__ (">>" / "<<")  __ additive_expr)* {
     return createBinaryExprChain(head, tail);
   }
