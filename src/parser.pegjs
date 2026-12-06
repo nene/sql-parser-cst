@@ -7858,7 +7858,8 @@ sqlite_comparison_op
   / "!="
   / is_distinct_from_op
   / is_op
-  / kws:(NOT __ (REGEXP / GLOB / MATCH) / REGEXP / GLOB / MATCH) { return read(kws); }
+  / regexp_op
+  / kws:(NOT __ (GLOB / MATCH) / GLOB / MATCH) { return read(kws); }
 
 bigquery_comparison_expr
   = left:sub_comparison_expr rightFn:_bigquery_comparison_expr_right? {
@@ -7908,7 +7909,7 @@ bigquery_comparison_op
   / "!="
   / is_distinct_from_op
   / is_op
-  / kws:(NOT __ REGEXP / REGEXP) { return read(kws); }
+  / regexp_op
 
 mysql_comparison_expr
   = left:sub_comparison_expr rightFn:_mysql_comparison_expr_right? {
@@ -7965,13 +7966,17 @@ mysql_comparison_op
   / "="
   / "!="
   / is_op
-  / op:(NOT __ (REGEXP / RLIKE) / REGEXP / RLIKE) { return read(op); }
+  / regexp_op
+  / op:(NOT __ RLIKE / RLIKE) { return read(op); }
 
 is_op
   = kws:(IS __ NOT / IS) { return read(kws); }
 
 is_distinct_from_op
   = kws:(IS __ NOT __ DISTINCT __ FROM / IS __ DISTINCT __ FROM) { return read(kws); }
+
+regexp_op
+  = kws:(NOT __ REGEXP / REGEXP) { return read(kws); }
 
 in_op
   = kws:(NOT __ IN / IN) { return read(kws); }
