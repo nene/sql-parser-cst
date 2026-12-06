@@ -9704,8 +9704,27 @@ bignumeric_literal
   }
 
 interval_literal
-  = (&bigquery / &mysql / &postgres)
-    kw:(INTERVAL __) precision:(paren$number_literal __)? value:sub_comparison_expr
+  = &bigquery kw:(INTERVAL __) value:bigquery_bitwise_or_expr
+    unit:(__ (interval_unit_range / interval_unit))? {
+      return loc({
+        type: "interval_literal",
+        intervalKw: read(kw),
+        precision: undefined,
+        value: read(value),
+        unit: read(unit),
+      });
+    }
+  / &mysql kw:(INTERVAL __) value:mysql_bitwise_or_expr
+    unit:(__ interval_unit)? {
+      return loc({
+        type: "interval_literal",
+        intervalKw: read(kw),
+        precision: undefined,
+        value: read(value),
+        unit: read(unit),
+      });
+    }
+  / &postgres kw:(INTERVAL __) precision:(paren$number_literal __)? value:string_literal
     unit:(__ (interval_unit_range / interval_unit))? {
       return loc({
         type: "interval_literal",
