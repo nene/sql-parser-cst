@@ -80,11 +80,14 @@ describe("operator precedence", () => {
   });
 
   dialect(["mysql", "mariadb"], () => {
-    it("member_expr > negation", () => {
-      expect(showPrecedence(`-tbl.col`)).toBe(`(- tbl.col)`);
+    it("member_expr > !", () => {
+      expect(showPrecedence(`!tbl.col`)).toBe(`(! tbl.col)`);
     });
 
-    // TODO: ! has higher precedence than unary -
+    // Not sure in which scenario this would really make a difference.
+    it("! > negation", () => {
+      expect(showPrecedence(`-!foo`)).toBe(`(- (! foo))`);
+    });
 
     it("negation > multiplication", () => {
       expect(showPrecedence(`-x * y`)).toBe(`((- x) * y)`);

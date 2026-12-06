@@ -8320,7 +8320,13 @@ bigquery_negation_expr
   / member_expr_or_func_call
 
 mysql_negation_expr
-  = op:("-" / "+" / "~" / "!") right:(__ mysql_negation_expr) {
+  = op:("-" / "+" / "~") right:(__ mysql_negation_expr) {
+    return loc(createPrefixOpExpr(op, read(right)));
+  }
+  / mysql_exclamation_mark_not_expr
+
+mysql_exclamation_mark_not_expr
+  = op:"!" right:(__ mysql_exclamation_mark_not_expr) {
     return loc(createPrefixOpExpr(op, read(right)));
   }
   / member_expr_or_func_call
