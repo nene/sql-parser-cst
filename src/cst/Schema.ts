@@ -6,7 +6,8 @@ import {
   BigqueryOptionDefaultCollate,
   BigqueryOptions,
 } from "./dialects/Bigquery";
-import { EntityName, FuncCall, Identifier, ListExpr } from "./Expr";
+import { EntityName, Identifier, ListExpr } from "./Expr";
+import { FuncCall } from "./FuncCall";
 import { CreateIndexStmt } from "./Index";
 import { CreateSequenceStmt } from "./Sequence";
 import { CreateTriggerStmt } from "./Trigger";

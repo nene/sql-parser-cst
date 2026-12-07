@@ -6,11 +6,11 @@ import {
   Expr,
   Identifier,
   EntityName,
-  FuncCall,
   ParenExpr,
   ListExpr,
   MemberExpr,
 } from "./Expr";
+import { FuncCall } from "./FuncCall";
 import { NumberLiteral, StringLiteral } from "./Literal";
 import {
   ConstraintCollate,

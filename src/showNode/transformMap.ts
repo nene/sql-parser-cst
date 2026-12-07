@@ -15,6 +15,7 @@ import { dropTableMap } from "./drop_table";
 import { explainMap } from "./explain";
 import { exprMap } from "./expr";
 import { extensionMap } from "./extension";
+import { funcCallMap } from "./func_call";
 import { functionMap } from "./function";
 import { indexMap } from "./index";
 import { insertMap } from "./insert";
@@ -42,12 +43,12 @@ import { FullTransformMap } from "../cstTransformer";
 import { renameTableMap } from "./rename_table";
 import { otherClausesMap } from "./other_clauses";
 import { subscriptionMap } from "./subscription";
+import { literalMap } from "./literal";
 
 import { bigqueryMap } from "./dialects/bigquery";
 import { postgresqlMap } from "./dialects/postgresql";
 import { sqliteMap } from "./dialects/sqlite";
 import { mysqlMap } from "./dialects/mysql";
-import { literalMap } from "./literal";
 
 export const transformMap: FullTransformMap<string> = {
   ...baseMap,
@@ -110,6 +111,7 @@ export const transformMap: FullTransformMap<string> = {
 
   // Expressions
   ...exprMap,
+  ...funcCallMap,
   ...literalMap,
   ...dataTypeMap,
 };

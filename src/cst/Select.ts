@@ -1,13 +1,13 @@
 import { AllColumns, BaseNode, Empty, Keyword } from "./Base";
 import {
   Expr,
-  FuncCall,
   Identifier,
   ListExpr,
   MemberExpr,
   ParenExpr,
   EntityName,
 } from "./Expr";
+import { FuncCall } from "./FuncCall";
 import { Alias } from "./Alias";
 import { FrameClause } from "./WindowFrame";
 import { Literal, StringLiteral } from "./Literal";

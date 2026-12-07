@@ -1,22 +1,17 @@
 import { AllColumns, BaseNode, Empty, Keyword } from "./Base";
-import { DataType, IntervalUnit } from "./DataType";
+import { DataType } from "./DataType";
 import { Literal, StringLiteral } from "./Literal";
 import { ErrorConditionExpr, Node, Program, TriggerEventExpr } from "./Node";
-import {
-  LimitClause,
-  OrderByClause,
-  SubSelect,
-  WhereClause,
-  WindowDefinition,
-} from "./Select";
+import { SubSelect } from "./Select";
 import { Default } from "./Insert";
 import {
   PostgresqlOperator,
   PostgresqlOperatorExpr,
 } from "./dialects/Postgresql";
+import { AnyFuncCall } from "./FuncCall";
 
 export type AllExprNodes =
-  // Nodes in Expr type (except Literal)
+  // Nodes in Expr type (except Literal & AnyFuncCall)
   | ListExpr
   | ParenExpr
   | BinaryExpr
@@ -24,11 +19,7 @@ export type AllExprNodes =
   | BinaryExpr<ErrorConditionExpr, Keyword<"OR">, ErrorConditionExpr>
   | PrefixOpExpr
   | PostfixOpExpr
-  | FuncCall
-  | CastExpr
   | CastOperatorExpr
-  | RaiseExpr
-  | ExtractExpr
   | BetweenExpr
   | CaseExpr
   | RowConstructor
@@ -46,19 +37,8 @@ export type AllExprNodes =
   | ArrayExpr
   | StructExpr
   // Nodes not in Expr type
-  | FuncArgs
-  | NamedArg
-  | CastArg
-  | CastFormat
-  | CastFormatTimezone
-  | RaiseExprType
-  | ExtractFrom
-  | FilterArg
-  | OverArg
-  | HavingArg
   | CaseWhen<Expr | Program>
   | CaseElse<Expr | Program>
-  | WeekExpr
   | FullTextMatchArgs
   | ArraySubscript
   | ArraySubscriptSpecifier
@@ -72,11 +52,7 @@ export type Expr =
   | BinaryExpr<ErrorConditionExpr, Keyword<"OR">, ErrorConditionExpr>
   | PrefixOpExpr
   | PostfixOpExpr
-  | FuncCall
-  | CastExpr
   | CastOperatorExpr
-  | RaiseExpr
-  | ExtractExpr
   | BetweenExpr
   | CaseExpr
   | RowConstructor
@@ -93,6 +69,7 @@ export type Expr =
   | ArrayLiteralExpr
   | ArrayExpr
   | StructExpr
+  | AnyFuncCall
   | Literal;
 
 export interface ListExpr<T = Node> extends BaseNode {
@@ -209,126 +186,12 @@ export interface PostfixOpExpr extends BaseNode {
 
 type NormalizationForm = Keyword<"NFC" | "NFD" | "NFKC" | "NFKD">;
 
-export interface FuncCall extends BaseNode {
-  type: "func_call";
-  name: Identifier | MemberExpr;
-  args?: ParenExpr<FuncArgs>;
-  filter?: FilterArg;
-  over?: OverArg;
-}
-
-export interface FuncArgs extends BaseNode {
-  type: "func_args";
-  distinctKw?: Keyword<"DISTINCT">;
-  args: ListExpr<Expr | AllColumns | SubSelect | NamedArg>;
-  nullHandlingKw?: [Keyword<"IGNORE" | "RESPECT">, Keyword<"NULLS">]; // BigQuery
-  orderBy?: OrderByClause; // BigQuery
-  limit?: LimitClause; // BigQuery
-  having?: HavingArg; // BigQuery
-}
-
-export interface FilterArg extends BaseNode {
-  type: "filter_arg";
-  filterKw: Keyword<"FILTER">;
-  where: ParenExpr<WhereClause>;
-}
-
-export interface OverArg extends BaseNode {
-  type: "over_arg";
-  overKw: Keyword<"OVER">;
-  window: ParenExpr<WindowDefinition> | Identifier;
-}
-
-// BigQuery, PostgreSQL
-export interface NamedArg extends BaseNode {
-  type: "named_arg";
-  name: Identifier;
-  operator: "=>" | ":="; // The := operator is only used in PostgreSQL
-  value: Expr;
-}
-
-// BigQuery
-export interface HavingArg extends BaseNode {
-  type: "having_arg";
-  havingKw: Keyword<"HAVING">;
-  minMaxKw: Keyword<"MIN" | "MAX">;
-  expr: Expr;
-}
-
-// Standard SQL CAST(foo AS TYPE)
-export interface CastExpr extends BaseNode {
-  type: "cast_expr";
-  castKw: Keyword<"CAST" | "SAFE_CAST">;
-  args: ParenExpr<CastArg>;
-}
-
 // PostgreSQL foo :: TYPE
 export interface CastOperatorExpr extends BaseNode {
   type: "cast_operator_expr";
   left: Expr;
   operator: "::";
   right: DataType;
-}
-
-export interface CastArg extends BaseNode {
-  type: "cast_arg";
-  expr: Expr;
-  asKw: Keyword<"AS">;
-  dataType: DataType;
-  format?: CastFormat;
-}
-
-export interface CastFormat extends BaseNode {
-  type: "cast_format";
-  formatKw: Keyword<"FORMAT">;
-  string: Expr;
-  timezone?: CastFormatTimezone;
-}
-
-export interface CastFormatTimezone extends BaseNode {
-  type: "cast_format_timezone";
-  atTimeZoneKw: [Keyword<"AT">, Keyword<"TIME">, Keyword<"ZONE">];
-  timezone: StringLiteral;
-}
-
-export interface RaiseExpr extends BaseNode {
-  type: "raise_expr";
-  raiseKw: Keyword<"RAISE">;
-  args: ParenExpr<ListExpr<RaiseExprType | StringLiteral>>;
-}
-
-export interface RaiseExprType extends BaseNode {
-  type: "raise_expr_type";
-  typeKw: Keyword<"IGNORE" | "ROLLBACK" | "ABORT" | "FAIL">;
-}
-
-export interface ExtractExpr extends BaseNode {
-  type: "extract_expr";
-  extractKw: Keyword<"EXTRACT">;
-  args: ParenExpr<ExtractFrom>;
-}
-
-export interface ExtractFrom extends BaseNode {
-  type: "extract_from";
-  unit: IntervalUnit | WeekExpr;
-  fromKw: Keyword<"FROM">;
-  expr: Expr;
-}
-
-export interface WeekExpr extends BaseNode {
-  type: "week_expr";
-  weekKw: Keyword<"WEEK">;
-  args: ParenExpr<
-    Keyword<
-      | "SUNDAY"
-      | "MONDAY"
-      | "TUESDAY"
-      | "WEDNESDAY"
-      | "THURSDAY"
-      | "FRIDAY"
-      | "SATURDAY"
-    >
-  >;
 }
 
 export interface BetweenExpr extends BaseNode {

@@ -17,6 +17,7 @@ export * from "./DropTable";
 export * from "./Explain";
 export * from "./Expr";
 export * from "./Extension";
+export * from "./FuncCall";
 export * from "./Function";
 export * from "./Index";
 export * from "./Insert";
@@ -68,6 +69,7 @@ import { AllExplainNodes } from "./Explain";
 import { AllExprNodes } from "./Expr";
 import { AllExtensionNodes } from "./Extension";
 import { AllFrameNodes } from "./WindowFrame";
+import { AllFuncCallNodes } from "./FuncCall";
 import { AllFunctionNodes } from "./Function";
 import { AllIndexNodes } from "./Index";
 import { AllInsertNodes } from "./Insert";
@@ -117,6 +119,7 @@ export type Node =
   | AllExprNodes
   | AllExtensionNodes
   | AllFrameNodes
+  | AllFuncCallNodes
   | AllFunctionNodes
   | AllIndexNodes
   | AllInsertNodes

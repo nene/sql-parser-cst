@@ -12,9 +12,9 @@ import {
   ListExpr,
   ParenExpr,
   EntityName,
-  FuncCall,
   MemberExpr,
 } from "./Expr";
+import { FuncCall } from "./FuncCall";
 import { WithConnectionClause } from "./ProcClause";
 import { AsClause } from "./OtherClauses";
 import { ForSystemTimeAsOfExpr, PartitionByClause, SubSelect } from "./Select";

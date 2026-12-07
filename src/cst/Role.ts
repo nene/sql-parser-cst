@@ -1,6 +1,7 @@
 import { AlterRoleAction } from "./AlterAction";
 import { BaseNode, Keyword } from "./Base";
-import { FuncCall, Identifier, ListExpr } from "./Expr";
+import { Identifier, ListExpr } from "./Expr";
+import { FuncCall } from "./FuncCall";
 import { NullLiteral, NumberLiteral, StringLiteral } from "./Literal";
 
 export type AllRoleNodes = AllRoleStatements | RoleOption | InDatabaseClause;

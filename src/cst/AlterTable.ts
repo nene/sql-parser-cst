@@ -1,6 +1,7 @@
 import { AlterActionSetTablespace, AlterTableAction } from "./AlterAction";
 import { BaseNode, Keyword } from "./Base";
-import { FuncCall, Identifier, ListExpr } from "./Expr";
+import { Identifier, ListExpr } from "./Expr";
+import { FuncCall } from "./FuncCall";
 import { RelationExpr } from "./Select";
 
 export type AllAlterTableNodes = AllAlterTableStatements | OwnedByClause;

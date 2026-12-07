@@ -1,12 +1,6 @@
 import { BaseNode, Keyword } from "./Base";
-import {
-  Identifier,
-  ListExpr,
-  EntityName,
-  Expr,
-  ParenExpr,
-  FuncCall,
-} from "./Expr";
+import { Identifier, ListExpr, EntityName, Expr, ParenExpr } from "./Expr";
+import { FuncCall } from "./FuncCall";
 import { FunctionSignature } from "./Function";
 import { BooleanLiteral, StringLiteral } from "./Literal";
 import { RoleSpecification } from "./Role";

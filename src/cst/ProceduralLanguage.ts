@@ -7,12 +7,12 @@ import {
   ParenExpr,
   BinaryExpr,
   Expr,
-  FuncCall,
   CaseWhen,
   CaseElse,
   Variable,
   MemberExpr,
 } from "./Expr";
+import { FuncCall } from "./FuncCall";
 import { StringLiteral } from "./Literal";
 import { CommaClause } from "./Node";
 import { ExecuteImmediateExpr } from "./PreparedStatements";
