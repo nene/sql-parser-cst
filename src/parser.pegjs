@@ -24,6 +24,7 @@
     createParenExpr,
     createListExpr,
     createArrayDataTypeChain,
+    createBetweenExprChain,
   } from "./utils/node";
   import {
     trailing,
@@ -7672,15 +7673,8 @@ _sqlite_comparison_expr_right
   / tail:(__ like_op __ sqlite_escape_expr)+ {
     return (head) => createBinaryExprChain(head, tail);
   }
-  / betweenKw:(__ between_op) begin:(__ sqlite_numeric_comparison_expr) andKw:(__ AND) end:(__ sqlite_numeric_comparison_expr) {
-    return (left) => ({
-      type: "between_expr",
-      left: left,
-      betweenKw: read(betweenKw),
-      begin: read(begin),
-      andKw: read(andKw),
-      end: read(end),
-    });
+  / tail:(__ between_op __ sqlite_numeric_comparison_expr __ AND __ sqlite_numeric_comparison_expr)+ {
+    return (head) => createBetweenExprChain(head, tail);
   }
 
 sqlite_unary_comparison_op

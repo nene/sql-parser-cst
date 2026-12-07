@@ -22,6 +22,7 @@ import {
   ArrayDataType,
   CastOperatorExpr,
   DataType,
+  BetweenExpr,
 } from "../cst/Node";
 import { leading, surrounding, trailing } from "./whitespace";
 import { readCommaSepList } from "./list";
@@ -425,5 +426,57 @@ function createArrayDataType(
     type: "array_data_type",
     dataType: trailing(dataType, c1),
     bounds: bounds,
+  };
+}
+
+export function createBetweenExprChain(
+  head: BetweenExpr["left"],
+  tail: [
+    Whitespace[],
+    BetweenExpr["betweenKw"],
+    Whitespace[],
+    BetweenExpr["begin"],
+    Whitespace[],
+    BetweenExpr["andKw"],
+    Whitespace[],
+    BetweenExpr["end"]
+  ][]
+): Expr {
+  return tail.reduce((left, [c1, betweenKw, c2, begin, c3, andKw, c4, end]) => {
+    return deriveBetweenExprLoc(
+      createBetweenExpr(
+        trailing(left, c1),
+        trailing(betweenKw as Keyword<"BETWEEN">, c2),
+        trailing(begin, c3),
+        trailing(andKw, c4),
+        end
+      )
+    );
+  }, head);
+}
+
+const deriveBetweenExprLoc = (between: BetweenExpr): BetweenExpr => {
+  if (!between.left.range || !between.end.range) {
+    return between;
+  }
+  const start = between.left.range[0];
+  const end = between.end.range[1];
+  return { ...between, range: [start, end] };
+};
+
+function createBetweenExpr(
+  left: BetweenExpr["left"],
+  betweenKw: BetweenExpr["betweenKw"],
+  begin: BetweenExpr["begin"],
+  andKw: BetweenExpr["andKw"],
+  end: BetweenExpr["end"]
+): BetweenExpr {
+  return {
+    type: "between_expr",
+    left,
+    betweenKw,
+    begin,
+    andKw,
+    end,
   };
 }
