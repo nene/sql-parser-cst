@@ -7926,8 +7926,8 @@ pg_comparison_op
 
 // Special rule to allow using NOT on right hand side of comparison expr. Issue #149
 pg_not_is_expr
-  = kw:NOT expr:(__ pg_is_expr) {
-    return loc(createPrefixOpExpr(kw, read(expr)));
+  = &NOT not:pg_not_expr {
+    return not;
   }
   / pg_in_expr
 

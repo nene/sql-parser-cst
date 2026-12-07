@@ -93,6 +93,9 @@ describe("operator precedence", () => {
     it("NOT can be used on right side of equality operator", () => {
       expect(showPrecedence(`x = NOT 1`)).toBe(`(x = (NOT 1))`);
       expect(showPrecedence(`x = NOT 2 > 1`)).toBe(`(x = (NOT (2 > 1)))`);
+      expect(showPrecedence(`x = NOT NOT 1`)).toBe(`(x = (NOT (NOT 1)))`);
+      // TODO: Should work, but does not:
+      // expect(showPrecedence(`x = NOT 2 IN (1, 2)`)).toBe(`(x = (NOT (2 IN (1,2))))`);
       expect(showPrecedence(`x = NOT 2 = 1`)).toBe(`((x = (NOT 2)) = 1)`);
     });
 
@@ -376,6 +379,8 @@ describe("operator precedence", () => {
     it("NOT can be used on right side of comparison operator", () => {
       expect(showPrecedence(`x = NOT false`)).toBe(`(x = (NOT false))`);
       expect(showPrecedence(`x = NOT 2 > 1`)).toBe(`(x = (NOT (2 > 1)))`);
+      expect(showPrecedence(`x = NOT NOT true`)).toBe(`(x = (NOT (NOT true)))`);
+      expect(showPrecedence(`x = NOT 2 IN (1, 2)`)).toBe(`(x = (NOT (2 IN (1,2))))`);
     });
 
     it("NOT > AND", () => {
