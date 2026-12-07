@@ -7673,7 +7673,7 @@ _sqlite_comparison_expr_right
   / tail:(__ like_op __ sqlite_escape_expr)+ {
     return (head) => createBinaryExprChain(head, tail);
   }
-  / tail:(__ between_op __ sqlite_numeric_comparison_expr __ AND __ sqlite_numeric_comparison_expr)+ {
+  / tail:(__ between_op __ sqlite_comparison_expr __ AND __ sqlite_numeric_comparison_expr)+ {
     return (head) => createBetweenExprChain(head, tail);
   }
 

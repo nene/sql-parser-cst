@@ -79,6 +79,12 @@ describe("operator precedence", () => {
       );
     });
 
+    it("BETWEEN operator can be nested", () => {
+      expect(showPrecedence(`1 BETWEEN 1 BETWEEN 1 AND 2 AND 3 BETWEEN 3 AND 8`)).toBe(
+        `((1 BETWEEN (1 BETWEEN 1 AND 2) AND 3) BETWEEN 3 AND 8)`
+      );
+    });
+
     it("equality > NOT", () => {
       expect(showPrecedence(`NOT x = 1`)).toBe(`(NOT (x = 1))`);
       expect(showPrecedence(`NOT x <> 1`)).toBe(`(NOT (x <> 1))`);
