@@ -372,6 +372,11 @@ describe("operator precedence", () => {
       expect(showPrecedence(`NOT x IS NULL`)).toBe(`(NOT (x IS NULL))`);
     });
 
+    it("NOT can be used on right side of comparison operator", () => {
+      expect(showPrecedence(`x = NOT false`)).toBe(`(x = (NOT false))`);
+      expect(showPrecedence(`x = NOT 2 > 1`)).toBe(`(x = (NOT (2 > 1)))`);
+    });
+
     it("NOT > AND", () => {
       expect(showPrecedence(`NOT false AND true`)).toBe(`((NOT false) AND true)`);
     });

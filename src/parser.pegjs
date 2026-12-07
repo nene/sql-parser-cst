@@ -7915,7 +7915,7 @@ pg_normalization_form
   = NFC / NFD / NFKC / NFKD
 
 pg_comparison_expr
-  = head:pg_in_expr tail:(__ (pg_comparison_op / pg_like_op / pg_other_op) __ (quantifier_expr / pg_in_expr))* {
+  = head:pg_in_expr tail:(__ (pg_comparison_op / pg_like_op / pg_other_op) __ (quantifier_expr / pg_not_is_expr))* {
     return loc(createBinaryExprChain(head, tail));
   }
 
@@ -7923,6 +7923,13 @@ pg_comparison_op
   = op:pg_standard_op &{ return [">=", ">", "<=", "<>", "<", "=", "!="].includes(op); } {
     return op;
   }
+
+// Special rule to allow using NOT on right hand side of comparison expr. Issue #149
+pg_not_is_expr
+  = kw:NOT expr:(__ pg_is_expr) {
+    return loc(createPrefixOpExpr(kw, read(expr)));
+  }
+  / pg_in_expr
 
 pg_in_expr
   = left:pg_other_expr rightFn:_pg_in_expr_right? {
