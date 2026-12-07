@@ -58,11 +58,19 @@ describe("operator precedence", () => {
       expect(showPrecedence(`5 >= 2 << 3`)).toBe(`(5 >= (2 << 3))`);
     });
 
+    it("numeric comparisons can be chained", () => {
+      expect(showPrecedence(`5 > 2 > 3`)).toBe(`((5 > 2) > 3)`);
+    });
+
     it("numeric comparison > equality", () => {
       expect(showPrecedence(`5 = 2 > 3`)).toBe(`(5 = (2 > 3))`);
       expect(showPrecedence(`5 <> 2 < 3`)).toBe(`(5 <> (2 < 3))`);
       expect(showPrecedence(`5 IS DISTINCT FROM 2 > 3`)).toBe(`(5 IS DISTINCT FROM (2 > 3))`);
       expect(showPrecedence(`2 > 3 ISNULL`)).toBe(`((2 > 3) ISNULL)`);
+    });
+
+    it("equality operators can be chained", () => {
+      expect(showPrecedence(`5 = 2 != 3`)).toBe(`((5 = 2) != 3)`);
     });
 
     it("equality > NOT", () => {
