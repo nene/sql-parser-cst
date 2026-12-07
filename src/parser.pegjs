@@ -8432,7 +8432,7 @@ primary_paren_expr
 
 special_func_call
   = cast_func_call
-  / &sqlite e:raise_expr { return e; }
+  / &sqlite e:raise_func_call { return e; }
   / (&mysql / &bigquery / &postgres) e:extract_expr { return e; }
 
 cast_func_call
@@ -8478,24 +8478,24 @@ cast_format_timezone
     });
   }
 
-raise_expr
+raise_func_call
   = kw:RAISE args:(__ paren$raise_args) {
     return loc({
-      type: "raise_expr",
+      type: "raise_func_call",
       raiseKw: kw,
       args: read(args),
     });
   }
 
 raise_args
-  = head:raise_expr_type tail:(__ "," __ string_literal)* {
+  = head:raise_func_call_type tail:(__ "," __ string_literal)* {
     return loc(createListExpr(head, tail));
   }
 
-raise_expr_type
+raise_func_call_type
   = kw:(IGNORE / ROLLBACK / ABORT / FAIL) {
     return loc({
-      type: "raise_expr_type",
+      type: "raise_func_call_type",
       typeKw: kw,
     });
   }
