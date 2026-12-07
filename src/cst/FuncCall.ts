@@ -23,11 +23,15 @@ export type AllFuncCallNodes =
   | CastFormatTimezone
   | RaiseFuncCall
   | RaiseFuncCallType
-  | ExtractExpr
+  | ExtractFuncCall
   | ExtractFrom
   | WeekExpr;
 
-export type AnyFuncCall = FuncCall | CastFuncCall | RaiseFuncCall | ExtractExpr;
+export type AnyFuncCall =
+  | FuncCall
+  | CastFuncCall
+  | RaiseFuncCall
+  | ExtractFuncCall;
 
 export interface FuncCall extends BaseNode {
   type: "func_call";
@@ -114,8 +118,8 @@ export interface RaiseFuncCallType extends BaseNode {
   typeKw: Keyword<"IGNORE" | "ROLLBACK" | "ABORT" | "FAIL">;
 }
 
-export interface ExtractExpr extends BaseNode {
-  type: "extract_expr";
+export interface ExtractFuncCall extends BaseNode {
+  type: "extract_func_call";
   extractKw: Keyword<"EXTRACT">;
   args: ParenExpr<ExtractFrom>;
 }

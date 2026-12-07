@@ -70,7 +70,7 @@ describe("extract()", () => {
       ]);
     });
 
-    it("parses extract() expression", () => {
+    it("parses as extract_func_call", () => {
       expect(parseExpr(`EXTRACT(SECOND FROM col1)`)).toMatchInlineSnapshot(`
         {
           "args": {
@@ -102,7 +102,7 @@ describe("extract()", () => {
             "text": "EXTRACT",
             "type": "keyword",
           },
-          "type": "extract_expr",
+          "type": "extract_func_call",
         }
       `);
     });

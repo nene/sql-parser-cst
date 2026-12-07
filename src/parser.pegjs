@@ -8433,7 +8433,7 @@ primary_paren_expr
 special_func_call
   = cast_func_call
   / &sqlite e:raise_func_call { return e; }
-  / (&mysql / &bigquery / &postgres) e:extract_expr { return e; }
+  / (&mysql / &bigquery / &postgres) e:extract_func_call { return e; }
 
 cast_func_call
   = kw:cast_kw args:(__ paren$cast_arg)  {
@@ -8500,10 +8500,10 @@ raise_func_call_type
     });
   }
 
-extract_expr
+extract_func_call
   = kw:(EXTRACT __) args:paren$extract_from {
     return loc({
-      type: "extract_expr",
+      type: "extract_func_call",
       extractKw: read(kw),
       args,
     });
