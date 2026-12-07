@@ -90,6 +90,11 @@ describe("operator precedence", () => {
       expect(showPrecedence(`NOT x <> 1`)).toBe(`(NOT (x <> 1))`);
     });
 
+    it("NOT can be used on right side of equality operator", () => {
+      expect(showPrecedence(`x = NOT 1`)).toBe(`(x = (NOT 1))`);
+      expect(showPrecedence(`x = NOT 2 > 1`)).toBe(`(x = (NOT (2 > 1)))`);
+    });
+
     it("NOT > AND", () => {
       expect(showPrecedence(`NOT false AND true`)).toBe(`((NOT false) AND true)`);
     });

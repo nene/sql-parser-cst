@@ -7664,7 +7664,7 @@ _sqlite_comparison_expr_right
   = ops:(__ sqlite_unary_comparison_op)+ {
     return (expr) => createPostfixOpExprChain(expr, ops.map(read));
   }
-  / tail:(__ sqlite_comparison_op __ sqlite_numeric_comparison_expr)+ {
+  / tail:(__ sqlite_comparison_op __ sqlite_not_numeric_comparison_expr)+ {
     return (head) => createBinaryExprChain(head, tail);
   }
   / tail:(__ in_op __ (paren$list$expr / paren$empty_list / sqlite_numeric_comparison_expr))+ {
@@ -7696,6 +7696,13 @@ sqlite_comparison_op
 sqlite_escape_expr
   = left:sqlite_numeric_comparison_expr c1:__ op:ESCAPE c2:__ right:expr {
     return loc(createBinaryExpr(left, c1, op, c2, right));
+  }
+  / sqlite_numeric_comparison_expr
+
+// Special rule to allow NOT on right side of comparison expressions. Issue #149
+sqlite_not_numeric_comparison_expr
+  = kw:NOT expr:(__ sqlite_not_numeric_comparison_expr) {
+    return loc(createPrefixOpExpr(kw, read(expr)));
   }
   / sqlite_numeric_comparison_expr
 
