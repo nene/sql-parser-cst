@@ -25,7 +25,7 @@ export type AllFuncCallNodes =
   | RaiseFuncCallType
   | ExtractFuncCall
   | ExtractArg
-  | WeekExpr;
+  | WeekFuncCall;
 
 export type AnyFuncCall =
   | FuncCall
@@ -126,13 +126,15 @@ export interface ExtractFuncCall extends BaseNode {
 
 export interface ExtractArg extends BaseNode {
   type: "extract_arg";
-  unit: IntervalUnit | WeekExpr;
+  unit: IntervalUnit | WeekFuncCall;
   fromKw: Keyword<"FROM">;
   expr: Expr;
 }
 
-export interface WeekExpr extends BaseNode {
-  type: "week_expr";
+// BigQuery only:
+// A special function-call-like expression that's only usable within EXTRACT() function.
+export interface WeekFuncCall extends BaseNode {
+  type: "week_func_call";
   weekKw: Keyword<"WEEK">;
   args: ParenExpr<
     Keyword<

@@ -8525,7 +8525,7 @@ extract_unit
   / &postgres x:extract_unit_postgresql { return x; }
 
 extract_unit_bigquery
-  = week_expr
+  = week_func_call
   / kw:extract_unit_kw_bigquery {
     return loc({ type: "interval_unit", unitKw: kw });
   }
@@ -8577,10 +8577,10 @@ extract_unit_kw_postgresql
   / WEEK
   / YEAR
 
-week_expr
+week_func_call
   = kw:(WEEK __) args:paren$weekday_unit {
     return loc({
-      type: "week_expr",
+      type: "week_func_call",
       weekKw: read(kw),
       args,
     });
