@@ -8171,7 +8171,7 @@ _mysql_comparison_expr_right
   / tail:(__ mysql_sounds_like_op __ mysql_bitwise_or_expr)+ {
     return (head) => createBinaryExprChain(head, tail);
   }
-  / betweenKw:(__ between_op) begin:(__ mysql_bitwise_or_expr) andKw:(__ AND) end:(__ mysql_bitwise_or_expr) {
+  / betweenKw:(__ between_op) begin:(__ mysql_bitwise_or_expr) andKw:(__ AND) end:(__ mysql_comparison_expr) {
     return (left) => ({
       type: "between_expr",
       left: left,

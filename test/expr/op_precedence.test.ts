@@ -154,6 +154,12 @@ describe("operator precedence", () => {
       expect(showPrecedence(`5 | 2 > 3 | 1`)).toBe(`((5 | 2) > (3 | 1))`);
     });
 
+    it("BETWEEN operator can be chained", () => {
+      expect(showPrecedence(`5 BETWEEN 2 AND 3 BETWEEN 1 AND 4`)).toBe(
+        `(5 BETWEEN 2 AND (3 BETWEEN 1 AND 4))`
+      );
+    });
+
     it("comparison > NOT", () => {
       expect(showPrecedence(`NOT x > 1`)).toBe(`(NOT (x > 1))`);
     });
