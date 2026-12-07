@@ -96,6 +96,7 @@ import { AllVacuumNodes } from "./Vacuum";
 import { AllViewNodes } from "./View";
 import { Program } from "./Program";
 import { Statement } from "./Statement";
+import { Literal } from "./Literal";
 
 export type Node =
   | Alias
@@ -142,6 +143,7 @@ export type Node =
   | AllUpdateNodes
   | AllVacuumNodes
   | AllViewNodes
+  | Literal
   | Keyword
   | Program
   | Statement;

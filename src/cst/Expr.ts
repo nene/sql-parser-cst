@@ -16,7 +16,36 @@ import {
 } from "./dialects/Postgresql";
 
 export type AllExprNodes =
-  | Expr
+  // Nodes in Expr type (except Literal)
+  | ListExpr
+  | ParenExpr
+  | BinaryExpr
+  | BinaryExpr<TriggerEventExpr, Keyword<"OR">, TriggerEventExpr>
+  | BinaryExpr<ErrorConditionExpr, Keyword<"OR">, ErrorConditionExpr>
+  | PrefixOpExpr
+  | PostfixOpExpr
+  | FuncCall
+  | CastExpr
+  | CastOperatorExpr
+  | RaiseExpr
+  | ExtractExpr
+  | BetweenExpr
+  | CaseExpr
+  | RowConstructor
+  | ArrayConstructor
+  | StringWithCharset
+  | QuantifierExpr
+  | FullTextMatchExpr
+  | MemberExpr
+  | BigQueryQuotedMemberExpr
+  | Identifier
+  | Variable
+  | Parameter
+  | TypedExpr
+  | ArrayLiteralExpr
+  | ArrayExpr
+  | StructExpr
+  // Nodes not in Expr type
   | FuncArgs
   | NamedArg
   | CastArg
@@ -55,7 +84,6 @@ export type Expr =
   | StringWithCharset
   | QuantifierExpr
   | FullTextMatchExpr
-  | Literal
   | MemberExpr
   | BigQueryQuotedMemberExpr
   | Identifier
@@ -64,7 +92,8 @@ export type Expr =
   | TypedExpr
   | ArrayLiteralExpr
   | ArrayExpr
-  | StructExpr;
+  | StructExpr
+  | Literal;
 
 export interface ListExpr<T = Node> extends BaseNode {
   type: "list_expr";

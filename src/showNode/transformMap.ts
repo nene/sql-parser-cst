@@ -47,6 +47,7 @@ import { bigqueryMap } from "./dialects/bigquery";
 import { postgresqlMap } from "./dialects/postgresql";
 import { sqliteMap } from "./dialects/sqlite";
 import { mysqlMap } from "./dialects/mysql";
+import { literalMap } from "./literal";
 
 export const transformMap: FullTransformMap<string> = {
   ...baseMap,
@@ -109,5 +110,6 @@ export const transformMap: FullTransformMap<string> = {
 
   // Expressions
   ...exprMap,
+  ...literalMap,
   ...dataTypeMap,
 };
