@@ -132,6 +132,10 @@ describe("extract()", () => {
         "WEEK",
         "YEAR",
       ]);
+
+      it("supports string as extract unit", () => {
+        testExprWc(`EXTRACT('week' FROM col1)`);
+      });
     });
   });
 

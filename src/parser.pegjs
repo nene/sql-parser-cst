@@ -8522,7 +8522,7 @@ extract_arg
 extract_unit
   = &mysql x:interval_unit { return x; }
   / &bigquery x:extract_unit_bigquery { return x; }
-  / &postgres x:extract_unit_postgresql { return x; }
+  / &postgres x:(extract_unit_postgresql / string_literal) { return x; }
 
 extract_unit_bigquery
   = week_func_call

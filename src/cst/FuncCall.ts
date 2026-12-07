@@ -126,7 +126,7 @@ export interface ExtractFuncCall extends BaseNode {
 
 export interface ExtractArg extends BaseNode {
   type: "extract_arg";
-  unit: IntervalUnit | WeekFuncCall;
+  unit: IntervalUnit | WeekFuncCall | StringLiteral;
   fromKw: Keyword<"FROM">;
   expr: Expr;
 }
