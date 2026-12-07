@@ -17,7 +17,7 @@ export type AllFuncCallNodes =
   | OverArg
   | NamedArg
   | HavingArg
-  | CastExpr
+  | CastFuncCall
   | CastArg
   | CastFormat
   | CastFormatTimezone
@@ -27,7 +27,7 @@ export type AllFuncCallNodes =
   | ExtractFrom
   | WeekExpr;
 
-export type AnyFuncCall = FuncCall | CastExpr | RaiseExpr | ExtractExpr;
+export type AnyFuncCall = FuncCall | CastFuncCall | RaiseExpr | ExtractExpr;
 
 export interface FuncCall extends BaseNode {
   type: "func_call";
@@ -76,8 +76,8 @@ export interface HavingArg extends BaseNode {
 }
 
 // Standard SQL CAST(foo AS TYPE)
-export interface CastExpr extends BaseNode {
-  type: "cast_expr";
+export interface CastFuncCall extends BaseNode {
+  type: "cast_func_call";
   castKw: Keyword<"CAST" | "SAFE_CAST">;
   args: ParenExpr<CastArg>;
 }

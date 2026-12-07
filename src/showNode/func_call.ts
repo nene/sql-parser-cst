@@ -14,7 +14,7 @@ export const funcCallMap: FullTransformMap<string, AllFuncCallNodes> = {
       node.having,
     ]),
   named_arg: (node) => show([node.name, node.operator, node.value]),
-  cast_expr: (node) => show([node.castKw, node.args]),
+  cast_func_call: (node) => show([node.castKw, node.args]),
   cast_arg: (node) => show([node.expr, node.asKw, node.dataType, node.format]),
   cast_format: (node) => show([node.formatKw, node.string, node.timezone]),
   cast_format_timezone: (node) => show([node.atTimeZoneKw, node.timezone]),
