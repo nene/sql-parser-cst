@@ -24,7 +24,7 @@ export type AllFuncCallNodes =
   | RaiseFuncCall
   | RaiseFuncCallType
   | ExtractFuncCall
-  | ExtractFrom
+  | ExtractArg
   | WeekExpr;
 
 export type AnyFuncCall =
@@ -121,11 +121,11 @@ export interface RaiseFuncCallType extends BaseNode {
 export interface ExtractFuncCall extends BaseNode {
   type: "extract_func_call";
   extractKw: Keyword<"EXTRACT">;
-  args: ParenExpr<ExtractFrom>;
+  args: ParenExpr<ExtractArg>;
 }
 
-export interface ExtractFrom extends BaseNode {
-  type: "extract_from";
+export interface ExtractArg extends BaseNode {
+  type: "extract_arg";
   unit: IntervalUnit | WeekExpr;
   fromKw: Keyword<"FROM">;
   expr: Expr;
