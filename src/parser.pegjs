@@ -8437,6 +8437,7 @@ special_func_call
   / (&mysql / &bigquery / &postgres) e:extract_func_call { return e; }
   / (&mysql / &postgres) e:trim_func_call { return e; }
   / (&mysql / &postgres) e:substring_func_call { return e; }
+  / (&mysql / &postgres) e:position_func_call { return e; }
 
 cast_func_call
   = name:cast_func_name args:(__ paren$cast_func_args)  {
@@ -8663,6 +8664,33 @@ substring_func_similar_arg
 substring_func_escape_arg
   = kw:(ESCAPE __) escape:expr {
     return loc({ type: "substring_func_escape_arg", escapeKw: read(kw), escape });
+  }
+
+position_func_call
+  = kw:(POSITION __) args:paren$position_func_args {
+    return loc({ type: "position_func_call", name: keywordToIdentifier(read(kw)), args });
+  }
+
+// Ideally we would use `expr IN expr`
+// But that will cause conflict with IN-operator.
+// To overcome this limitation, we'll just pick a sub-expression below IN-operator.
+// This isn't fully correct, but hopefully not too far off.
+position_func_args
+  = &postgres substring:(pg_other_expr __) inKw:(IN __) string:pg_other_expr {
+    return loc({
+      type: "position_func_args",
+      substring: read(substring),
+      inKw: read(inKw),
+      string,
+    });
+  }
+  / &mysql substring:(mysql_bitwise_or_expr __) inKw:(IN __) string:mysql_bitwise_or_expr {
+    return loc({
+      type: "position_func_args",
+      substring: read(substring),
+      inKw: read(inKw),
+      string,
+    });
   }
 
 /**
@@ -8985,6 +9013,7 @@ paren$list$view_column_definition = .
 paren$mysql_full_text_match_args = .
 paren$number_literal = .
 paren$pivot_for_in = .
+paren$position_func_args = .
 paren$postgresql_op = .
 paren$pragma_value = .
 paren$raise_args = .
@@ -10551,6 +10580,7 @@ PLAIN               = kw:"PLAIN"i               !ident_part { return loc(createK
 PLAN                = kw:"PLAN"i                !ident_part { return loc(createKeyword(kw)); }
 POLICIES            = kw:"POLICIES"i            !ident_part { return loc(createKeyword(kw)); }
 POLICY              = kw:"POLICY"i              !ident_part { return loc(createKeyword(kw)); }
+POSITION            = kw:"POSITION"i            !ident_part { return loc(createKeyword(kw)); }
 PRAGMA              = kw:"PRAGMA"i              !ident_part { return loc(createKeyword(kw)); }
 PRECEDING           = kw:"PRECEDING"i           !ident_part { return loc(createKeyword(kw)); }
 PRECISION           = kw:"PRECISION"i           !ident_part { return loc(createKeyword(kw)); }

@@ -46,4 +46,8 @@ export const funcCallMap: FullTransformMap<string, AllFuncCallNodes> = {
   substring_func_for_arg: (node) => show([node.forKw, node.for]),
   substring_func_similar_arg: (node) => show([node.similarKw, node.similar]),
   substring_func_escape_arg: (node) => show([node.escapeKw, node.escape]),
+
+  // position()
+  position_func_call: (node) => show([node.name, node.args]),
+  position_func_args: (node) => show([node.substring, node.inKw, node.string]),
 };

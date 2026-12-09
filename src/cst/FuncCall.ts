@@ -33,7 +33,9 @@ export type AllFuncCallNodes =
   | SubstringFuncFromArg
   | SubstringFuncForArg
   | SubstringFuncSimilarArg
-  | SubstringFuncEscapeArg;
+  | SubstringFuncEscapeArg
+  | PositionFuncCall
+  | PositionFuncArgs;
 
 export type AnyFuncCall =
   | FuncCall
@@ -41,7 +43,8 @@ export type AnyFuncCall =
   | RaiseFuncCall
   | ExtractFuncCall
   | TrimFuncCall
-  | SubstringFuncCall;
+  | SubstringFuncCall
+  | PositionFuncCall;
 
 export interface FuncCall extends BaseNode {
   type: "func_call";
@@ -214,4 +217,18 @@ export interface SubstringFuncEscapeArg extends BaseNode {
   type: "substring_func_escape_arg";
   escapeKw: Keyword<"ESCAPE">;
   escape: Expr;
+}
+
+// PostgreSQL & MySQL
+export interface PositionFuncCall extends BaseNode {
+  type: "position_func_call";
+  name: Identifier;
+  args: ParenExpr<PositionFuncArgs>;
+}
+
+export interface PositionFuncArgs extends BaseNode {
+  type: "position_func_args";
+  substring: Expr;
+  inKw: Keyword<"IN">;
+  string: Expr;
 }
