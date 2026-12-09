@@ -32,7 +32,7 @@ export const funcCallMap: FullTransformMap<string, AllFuncCallNodes> = {
   // extract()
   extract_func_call: (node) => show([node.name, node.args]),
   extract_func_args: (node) => show([node.unit, node.fromKw, node.expr]),
-  week_func_call: (node) => show([node.name, node.args]),
+  week_unit: (node) => show([node.weekKw, node.args]),
 
   // trim()
   trim_func_call: (node) => show([node.name, node.args]),
