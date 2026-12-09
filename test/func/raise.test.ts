@@ -31,10 +31,10 @@ describe("raise function", () => {
             },
             "type": "paren_expr",
           },
-          "raiseKw": {
+          "name": {
             "name": "RAISE",
             "text": "RAISE",
-            "type": "keyword",
+            "type": "identifier",
           },
           "type": "raise_func_call",
         }
