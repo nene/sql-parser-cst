@@ -8436,6 +8436,7 @@ special_func_call
   / &sqlite e:raise_func_call { return e; }
   / (&mysql / &bigquery / &postgres) e:extract_func_call { return e; }
   / (&mysql / &postgres) e:trim_func_call { return e; }
+  / (&mysql / &postgres) e:substring_func_call { return e; }
 
 cast_func_call
   = name:cast_func_name args:(__ paren$cast_func_args)  {
@@ -8628,6 +8629,43 @@ trim_func_args
     });
   }
 
+substring_func_call
+  = kw:(SUBSTRING __) args:paren$substring_func_args {
+    return loc({ type: "substring_func_call", name: keywordToIdentifier(read(kw)), args });
+  }
+
+substring_func_args
+  = arg:expr clauses:(__ (substring_func_from_arg / substring_func_for_arg / substring_func_similar_arg / substring_func_escape_arg))+ {
+    return loc({
+      type: "substring_func_args",
+      arg: arg,
+      clauses: clauses.map(read),
+    });
+  }
+
+substring_func_from_arg
+  = kw:(FROM __) from:expr {
+    return loc({ type: "substring_func_from_arg", fromKw: read(kw), from });
+  }
+
+substring_func_for_arg
+  = kw:(FOR __) forExpr:expr {
+    return loc({ type: "substring_func_for_arg", forKw: read(kw), for: forExpr });
+  }
+
+substring_func_similar_arg
+  = kw:(SIMILAR __) similar:expr {
+    return loc({ type: "substring_func_similar_arg", similarKw: read(kw), similar });
+  }
+
+substring_func_escape_arg
+  = kw:(ESCAPE __) escape:expr {
+    return loc({ type: "substring_func_escape_arg", escapeKw: read(kw), escape });
+  }
+
+/**
+ * Generic function call
+ */
 func_call
   = name:func_name fnRight:(__ func_call_right) {
     return loc(createFuncCall(name, fnRight));
@@ -8900,8 +8938,8 @@ paren$__template__
   }
 
 /*! paren:start */
-paren$cast_func_args = .
 paren$cast_definition = .
+paren$cast_func_args = .
 paren$compound_select_stmt = .
 paren$cte_expr = .
 paren$empty_list = .
@@ -8950,6 +8988,7 @@ paren$pragma_value = .
 paren$raise_args = .
 paren$sequence_option_list = .
 paren$string_literal = .
+paren$substring_func_args = .
 paren$trim_func_args = .
 paren$unpivot_for_in = .
 paren$verbose_all_columns = .
@@ -10633,6 +10672,7 @@ STRICT              = kw:"STRICT"i              !ident_part { return loc(createK
 STRING              = kw:"STRING"i              !ident_part { return loc(createKeyword(kw)); }
 STRUCT              = kw:"STRUCT"i              !ident_part { return loc(createKeyword(kw)); }
 SUBSCRIPTION        = kw:"SUBSCRIPTION"i        !ident_part { return loc(createKeyword(kw)); }
+SUBSTRING           = kw:"SUBSTRING"i           !ident_part { return loc(createKeyword(kw)); }
 SUM                 = kw:"SUM"i                 !ident_part { return loc(createKeyword(kw)); }
 SUNDAY              = kw:"SUNDAY"i              !ident_part { return loc(createKeyword(kw)); }
 SUPERUSER           = kw:"SUPERUSER"i           !ident_part { return loc(createKeyword(kw)); }

@@ -27,14 +27,21 @@ export type AllFuncCallNodes =
   | ExtractFuncArgs
   | WeekUnit
   | TrimFuncCall
-  | TrimFuncArgs;
+  | TrimFuncArgs
+  | SubstringFuncCall
+  | SubstringFuncArgs
+  | SubstringFuncFromArg
+  | SubstringFuncForArg
+  | SubstringFuncSimilarArg
+  | SubstringFuncEscapeArg;
 
 export type AnyFuncCall =
   | FuncCall
   | CastFuncCall
   | RaiseFuncCall
   | ExtractFuncCall
-  | TrimFuncCall;
+  | TrimFuncCall
+  | SubstringFuncCall;
 
 export interface FuncCall extends BaseNode {
   type: "func_call";
@@ -152,6 +159,7 @@ export interface WeekUnit extends BaseNode {
   >;
 }
 
+// PostgreSQL & MySQL
 export interface TrimFuncCall extends BaseNode {
   type: "trim_func_call";
   name: Identifier;
@@ -164,4 +172,46 @@ export interface TrimFuncArgs extends BaseNode {
   arg1?: Expr;
   fromKw?: Keyword<"FROM">;
   args: ListExpr<Expr>;
+}
+
+// PostgreSQL & MySQL
+export interface SubstringFuncCall extends BaseNode {
+  type: "substring_func_call";
+  name: Identifier;
+  args: ParenExpr<SubstringFuncArgs>;
+}
+
+export interface SubstringFuncArgs extends BaseNode {
+  type: "substring_func_args";
+  arg: Expr;
+  clauses: (
+    | SubstringFuncFromArg
+    | SubstringFuncForArg
+    | SubstringFuncSimilarArg
+    | SubstringFuncEscapeArg
+  )[];
+}
+
+export interface SubstringFuncFromArg extends BaseNode {
+  type: "substring_func_from_arg";
+  fromKw: Keyword<"FROM">;
+  from: Expr;
+}
+
+export interface SubstringFuncForArg extends BaseNode {
+  type: "substring_func_for_arg";
+  forKw: Keyword<"FOR">;
+  for: Expr;
+}
+
+export interface SubstringFuncSimilarArg extends BaseNode {
+  type: "substring_func_similar_arg";
+  similarKw: Keyword<"SIMILAR">;
+  similar: Expr;
+}
+
+export interface SubstringFuncEscapeArg extends BaseNode {
+  type: "substring_func_escape_arg";
+  escapeKw: Keyword<"ESCAPE">;
+  escape: Expr;
 }
