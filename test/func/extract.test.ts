@@ -85,7 +85,7 @@ describe("extract()", () => {
                 "text": "FROM",
                 "type": "keyword",
               },
-              "type": "extract_arg",
+              "type": "extract_func_args",
               "unit": {
                 "type": "interval_unit",
                 "unitKw": {

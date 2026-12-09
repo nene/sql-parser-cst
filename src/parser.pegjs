@@ -8502,7 +8502,7 @@ raise_func_call_type
   }
 
 extract_func_call
-  = kw:(EXTRACT __) args:paren$extract_arg {
+  = kw:(EXTRACT __) args:paren$extract_func_args {
     return loc({
       type: "extract_func_call",
       extractKw: read(kw),
@@ -8510,10 +8510,10 @@ extract_func_call
     });
   }
 
-extract_arg
+extract_func_args
   = unit:extract_unit fromKw:(__ FROM __) expr:expr {
     return loc({
-      type: "extract_arg",
+      type: "extract_func_args",
       unit,
       fromKw: read(fromKw),
       expr,
@@ -8906,7 +8906,7 @@ paren$cte_expr = .
 paren$empty_list = .
 paren$entity_name = .
 paren$expr = .
-paren$extract_arg = .
+paren$extract_func_args = .
 paren$func_args = .
 paren$join_expr = .
 paren$list$alias$column = .
