@@ -18,7 +18,7 @@ export type AllFuncCallNodes =
   | NamedArg
   | HavingArg
   | CastFuncCall
-  | CastArg
+  | CastFuncArgs
   | CastFormat
   | CastFormatTimezone
   | RaiseFuncCall
@@ -86,11 +86,11 @@ export interface HavingArg extends BaseNode {
 export interface CastFuncCall extends BaseNode {
   type: "cast_func_call";
   castKw: Keyword<"CAST" | "SAFE_CAST">;
-  args: ParenExpr<CastArg>;
+  args: ParenExpr<CastFuncArgs>;
 }
 
-export interface CastArg extends BaseNode {
-  type: "cast_arg";
+export interface CastFuncArgs extends BaseNode {
+  type: "cast_func_args";
   expr: Expr;
   asKw: Keyword<"AS">;
   dataType: DataType;

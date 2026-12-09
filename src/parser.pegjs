@@ -8437,7 +8437,7 @@ special_func_call
   / (&mysql / &postgres) e:trim_func_call { return e; }
 
 cast_func_call
-  = kw:cast_kw args:(__ paren$cast_arg)  {
+  = kw:cast_kw args:(__ paren$cast_func_args)  {
     return loc({
       type: "cast_func_call",
       castKw: kw,
@@ -8449,10 +8449,10 @@ cast_kw
   = CAST
   / kw:SAFE_CAST &bigquery { return kw; }
 
-cast_arg
+cast_func_args
   = e:(expr __) kw:AS t:(__ data_type) f:(__ cast_format)? {
     return loc({
-      type: "cast_arg",
+      type: "cast_func_args",
       expr: read(e),
       asKw: kw,
       dataType: read(t),
@@ -8899,7 +8899,7 @@ paren$__template__
   }
 
 /*! paren:start */
-paren$cast_arg = .
+paren$cast_func_args = .
 paren$cast_definition = .
 paren$compound_select_stmt = .
 paren$cte_expr = .
