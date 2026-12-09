@@ -26,4 +26,8 @@ export const funcCallMap: FullTransformMap<string, AllFuncCallNodes> = {
   filter_arg: (node) => show([node.filterKw, node.where]),
   over_arg: (node) => show([node.overKw, node.window]),
   having_arg: (node) => show([node.havingKw, node.minMaxKw, node.expr]),
+
+  trim_func_call: (node) => show([node.trimKw, node.args]),
+  trim_func_args: (node) =>
+    show([node.modifierKw, node.arg1, node.fromKw, node.args]),
 };

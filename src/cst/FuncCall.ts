@@ -25,13 +25,16 @@ export type AllFuncCallNodes =
   | RaiseFuncCallType
   | ExtractFuncCall
   | ExtractArg
-  | WeekFuncCall;
+  | WeekFuncCall
+  | TrimFuncCall
+  | TrimFuncArgs;
 
 export type AnyFuncCall =
   | FuncCall
   | CastFuncCall
   | RaiseFuncCall
-  | ExtractFuncCall;
+  | ExtractFuncCall
+  | TrimFuncCall;
 
 export interface FuncCall extends BaseNode {
   type: "func_call";
@@ -147,4 +150,18 @@ export interface WeekFuncCall extends BaseNode {
       | "SATURDAY"
     >
   >;
+}
+
+export interface TrimFuncCall extends BaseNode {
+  type: "trim_func_call";
+  trimKw: Keyword<"TRIM">;
+  args: ParenExpr<TrimFuncArgs>;
+}
+
+export interface TrimFuncArgs extends BaseNode {
+  type: "trim_func_args";
+  modifierKw?: Keyword<"LEADING" | "TRAILING" | "BOTH">;
+  arg1?: Expr;
+  fromKw?: Keyword<"FROM">;
+  args: ListExpr<Expr>;
 }

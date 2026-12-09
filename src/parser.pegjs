@@ -8434,6 +8434,7 @@ special_func_call
   = cast_func_call
   / &sqlite e:raise_func_call { return e; }
   / (&mysql / &bigquery / &postgres) e:extract_func_call { return e; }
+  / &postgres e:trim_func_call { return e; }
 
 cast_func_call
   = kw:cast_kw args:(__ paren$cast_arg)  {
@@ -8594,6 +8595,37 @@ weekday_unit
   / THURSDAY
   / FRIDAY
   / SATURDAY
+
+trim_func_call
+  = kw:(TRIM __) args:paren$trim_func_args {
+    return loc({ type: "trim_func_call", trimKw: read(kw), args });
+  }
+
+trim_func_args
+  = modifierKw:((LEADING / TRAILING / BOTH) __)? arg1:(expr __) fromKw:(FROM __) args:list$expr {
+    return loc({
+      type: "trim_func_args",
+      modifierKw: read(modifierKw),
+      arg1: read(arg1),
+      fromKw: read(fromKw),
+      args,
+    });
+  }
+  / modifierKw:((LEADING / TRAILING / BOTH) __)? fromKw:(FROM __) args:list$expr {
+    return loc({
+      type: "trim_func_args",
+      modifierKw: read(modifierKw),
+      fromKw: read(fromKw),
+      args,
+    });
+  }
+  / modifierKw:((LEADING / TRAILING / BOTH) __)? args:list$expr {
+    return loc({
+      type: "trim_func_args",
+      modifierKw: read(modifierKw),
+      args,
+    });
+  }
 
 func_call
   = name:func_name fnRight:(__ func_call_right) {
@@ -8917,6 +8949,7 @@ paren$pragma_value = .
 paren$raise_args = .
 paren$sequence_option_list = .
 paren$string_literal = .
+paren$trim_func_args = .
 paren$unpivot_for_in = .
 paren$verbose_all_columns = .
 paren$weekday_unit = .
@@ -10089,6 +10122,7 @@ BIT                 = kw:"BIT"i                 !ident_part { return loc(createK
 BLOB                = kw:"BLOB"i                !ident_part { return loc(createKeyword(kw)); }
 BOOL                = kw:"BOOL"i                !ident_part { return loc(createKeyword(kw)); }
 BOOLEAN             = kw:"BOOLEAN"i             !ident_part { return loc(createKeyword(kw)); }
+BOTH                = kw:"BOTH"i                !ident_part { return loc(createKeyword(kw)); }
 BREADTH             = kw:"BREADTH"i             !ident_part { return loc(createKeyword(kw)); }
 BREAK               = kw:"BREAK"i               !ident_part { return loc(createKeyword(kw)); }
 BTREE               = kw:"BTREE"i               !ident_part { return loc(createKeyword(kw)); }
@@ -10341,6 +10375,7 @@ LAST                = kw:"LAST"i                !ident_part { return loc(createK
 LAST_VALUE          = kw:"LAST_VALUE"i          !ident_part { return loc(createKeyword(kw)); }
 LATERAL             = kw:"LATERAL"i             !ident_part { return loc(createKeyword(kw)); }
 LEAD                = kw:"LEAD"i                !ident_part { return loc(createKeyword(kw)); }
+LEADING             = kw:"LEADING"i             !ident_part { return loc(createKeyword(kw)); }
 LEAKPROOF           = kw:"LEAKPROOF"i           !ident_part { return loc(createKeyword(kw)); }
 LEAVE               = kw:"LEAVE"i               !ident_part { return loc(createKeyword(kw)); }
 LEFT                = kw:"LEFT"i                !ident_part { return loc(createKeyword(kw)); }
@@ -10629,9 +10664,11 @@ TINYBLOB            = kw:"TINYBLOB"i            !ident_part { return loc(createK
 TINYINT             = kw:"TINYINT"i             !ident_part { return loc(createKeyword(kw)); }
 TINYTEXT            = kw:"TINYTEXT"i            !ident_part { return loc(createKeyword(kw)); }
 TO                  = kw:"TO"i                  !ident_part { return loc(createKeyword(kw)); }
+TRAILING            = kw:"TRAILING"i            !ident_part { return loc(createKeyword(kw)); }
 TRANSACTION         = kw:"TRANSACTION"i         !ident_part { return loc(createKeyword(kw)); }
 TRANSFORM           = kw:"TRANSFORM"i           !ident_part { return loc(createKeyword(kw)); }
 TRIGGER             = kw:"TRIGGER"i             !ident_part { return loc(createKeyword(kw)); }
+TRIM                = kw:"TRIM"i                !ident_part { return loc(createKeyword(kw)); }
 TRUE                = kw:"TRUE"i                !ident_part { return loc(createKeyword(kw)); }
 TRUNCATE            = kw:"TRUNCATE"i            !ident_part { return loc(createKeyword(kw)); }
 TUESDAY             = kw:"TUESDAY"i             !ident_part { return loc(createKeyword(kw)); }
