@@ -355,6 +355,13 @@ export const createIdentifier = (text: string, name: string): Identifier => ({
   name,
 });
 
+export const keywordToIdentifier = (kw: Keyword): Identifier => ({
+  ...kw,
+  type: "identifier",
+  text: kw.text,
+  name: kw.text,
+});
+
 interface PartialAlias {
   asKw?: Keyword<"AS">;
   alias: Identifier;

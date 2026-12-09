@@ -20,6 +20,7 @@
     createPostfixOpExpr,
     createKeyword,
     createIdentifier,
+    keywordToIdentifier,
     createAlias,
     createParenExpr,
     createListExpr,
@@ -8437,17 +8438,17 @@ special_func_call
   / (&mysql / &postgres) e:trim_func_call { return e; }
 
 cast_func_call
-  = kw:cast_kw args:(__ paren$cast_func_args)  {
+  = name:cast_func_name args:(__ paren$cast_func_args)  {
     return loc({
       type: "cast_func_call",
-      castKw: kw,
+      name: name,
       args: read(args),
     });
   }
 
-cast_kw
-  = CAST
-  / kw:SAFE_CAST &bigquery { return kw; }
+cast_func_name
+  = kw:CAST { return keywordToIdentifier(kw); }
+  / kw:SAFE_CAST &bigquery { return keywordToIdentifier(kw); }
 
 cast_func_args
   = e:(expr __) kw:AS t:(__ data_type) f:(__ cast_format)? {
@@ -8483,7 +8484,7 @@ raise_func_call
   = kw:RAISE args:(__ paren$raise_args) {
     return loc({
       type: "raise_func_call",
-      raiseKw: kw,
+      name: keywordToIdentifier(kw),
       args: read(args),
     });
   }
@@ -8505,7 +8506,7 @@ extract_func_call
   = kw:(EXTRACT __) args:paren$extract_func_args {
     return loc({
       type: "extract_func_call",
-      extractKw: read(kw),
+      name: keywordToIdentifier(read(kw)),
       args,
     });
   }
@@ -8582,7 +8583,7 @@ week_func_call
   = kw:(WEEK __) args:paren$weekday_unit {
     return loc({
       type: "week_func_call",
-      weekKw: read(kw),
+      name: keywordToIdentifier(read(kw)),
       args,
     });
   }
@@ -8598,7 +8599,7 @@ weekday_unit
 
 trim_func_call
   = kw:(TRIM __) args:paren$trim_func_args {
-    return loc({ type: "trim_func_call", trimKw: read(kw), args });
+    return loc({ type: "trim_func_call", name: keywordToIdentifier(read(kw)), args });
   }
 
 trim_func_args

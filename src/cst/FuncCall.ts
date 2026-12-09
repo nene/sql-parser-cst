@@ -85,7 +85,7 @@ export interface HavingArg extends BaseNode {
 // Standard SQL CAST(foo AS TYPE)
 export interface CastFuncCall extends BaseNode {
   type: "cast_func_call";
-  castKw: Keyword<"CAST" | "SAFE_CAST">;
+  name: Identifier;
   args: ParenExpr<CastFuncArgs>;
 }
 
@@ -112,7 +112,7 @@ export interface CastFormatTimezone extends BaseNode {
 
 export interface RaiseFuncCall extends BaseNode {
   type: "raise_func_call";
-  raiseKw: Keyword<"RAISE">;
+  name: Identifier;
   args: ParenExpr<ListExpr<RaiseFuncCallType | StringLiteral>>;
 }
 
@@ -123,7 +123,7 @@ export interface RaiseFuncCallType extends BaseNode {
 
 export interface ExtractFuncCall extends BaseNode {
   type: "extract_func_call";
-  extractKw: Keyword<"EXTRACT">;
+  name: Identifier;
   args: ParenExpr<ExtractFuncArgs>;
 }
 
@@ -138,7 +138,7 @@ export interface ExtractFuncArgs extends BaseNode {
 // A special function-call-like expression that's only usable within EXTRACT() function.
 export interface WeekFuncCall extends BaseNode {
   type: "week_func_call";
-  weekKw: Keyword<"WEEK">;
+  name: Identifier;
   args: ParenExpr<
     Keyword<
       | "SUNDAY"
@@ -154,7 +154,7 @@ export interface WeekFuncCall extends BaseNode {
 
 export interface TrimFuncCall extends BaseNode {
   type: "trim_func_call";
-  trimKw: Keyword<"TRIM">;
+  name: Identifier;
   args: ParenExpr<TrimFuncArgs>;
 }
 

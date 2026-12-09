@@ -97,10 +97,10 @@ describe("extract()", () => {
             },
             "type": "paren_expr",
           },
-          "extractKw": {
+          "name": {
             "name": "EXTRACT",
             "text": "EXTRACT",
-            "type": "keyword",
+            "type": "identifier",
           },
           "type": "extract_func_call",
         }
