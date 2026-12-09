@@ -8630,9 +8630,11 @@ trim_func_args
   }
 
 substring_func_call
-  = kw:(SUBSTRING __) args:paren$substring_func_args {
+  = kw:(substring_kw __) args:paren$substring_func_args {
     return loc({ type: "substring_func_call", name: keywordToIdentifier(read(kw)), args });
   }
+
+substring_kw = SUBSTRING / &mysql x:SUBSTR { return x; }
 
 substring_func_args
   = arg:expr clauses:(__ (substring_func_from_arg / substring_func_for_arg / substring_func_similar_arg / substring_func_escape_arg))+ {
@@ -10672,6 +10674,7 @@ STRICT              = kw:"STRICT"i              !ident_part { return loc(createK
 STRING              = kw:"STRING"i              !ident_part { return loc(createKeyword(kw)); }
 STRUCT              = kw:"STRUCT"i              !ident_part { return loc(createKeyword(kw)); }
 SUBSCRIPTION        = kw:"SUBSCRIPTION"i        !ident_part { return loc(createKeyword(kw)); }
+SUBSTR              = kw:"SUBSTR"i              !ident_part { return loc(createKeyword(kw)); }
 SUBSTRING           = kw:"SUBSTRING"i           !ident_part { return loc(createKeyword(kw)); }
 SUM                 = kw:"SUM"i                 !ident_part { return loc(createKeyword(kw)); }
 SUNDAY              = kw:"SUNDAY"i              !ident_part { return loc(createKeyword(kw)); }
