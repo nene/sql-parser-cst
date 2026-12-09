@@ -8434,7 +8434,7 @@ special_func_call
   = cast_func_call
   / &sqlite e:raise_func_call { return e; }
   / (&mysql / &bigquery / &postgres) e:extract_func_call { return e; }
-  / &postgres e:trim_func_call { return e; }
+  / (&mysql / &postgres) e:trim_func_call { return e; }
 
 cast_func_call
   = kw:cast_kw args:(__ paren$cast_arg)  {

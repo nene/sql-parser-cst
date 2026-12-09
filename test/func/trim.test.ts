@@ -1,7 +1,7 @@
-import { dialect, notDialect, testExpr, testExprWc } from "../test_utils";
+import { dialect, testExpr, testExprWc } from "../test_utils";
 
 describe("trim() function", () => {
-  dialect(["postgresql", "plpgsql"], () => {
+  dialect(["postgresql", "plpgsql", "mysql", "mariadb"], () => {
     it("supports TRIM(arg1, arg2, ...)", () => {
       testExprWc(`TRIM ( a, b, c )`);
     });
@@ -24,7 +24,7 @@ describe("trim() function", () => {
     });
   });
 
-  notDialect(["postgresql", "plpgsql"], () => {
+  dialect(["sqlite", "bigquery"], () => {
     it("supports ordinary function named TRIM()", () => {
       testExpr(`TRIM('foo', 'bar')`);
     });
