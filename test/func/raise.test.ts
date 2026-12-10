@@ -12,7 +12,7 @@ describe("raise function", () => {
       testExprWc(`RAISE(FAIL, 'My error')`);
     });
 
-    it("parses RAISE() as raise_func_call containing raise_func_args", () => {
+    it("parses RAISE() as func_call containing raise_func_args", () => {
       expect(parseExpr(`RAISE(IGNORE)`)).toMatchInlineSnapshot(`
         {
           "args": {
@@ -31,7 +31,7 @@ describe("raise function", () => {
             "text": "RAISE",
             "type": "identifier",
           },
-          "type": "raise_func_call",
+          "type": "func_call",
         }
       `);
     });
@@ -40,10 +40,6 @@ describe("raise function", () => {
   notDialect("sqlite", () => {
     it("supports ordinary function named RAISE()", () => {
       testExpr(`RAISE(FAIL, 'blah')`);
-    });
-
-    it("parses RAISE() as ordinary function call", () => {
-      expect(parseExpr(`RAISE(FAIL, 'blah')`).type).toBe("func_call");
     });
   });
 });

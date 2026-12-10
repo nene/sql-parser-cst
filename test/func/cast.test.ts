@@ -23,9 +23,42 @@ describe("type cast", () => {
     });
   });
 
-  // To make sure we don't parse it as normal function call
-  it("parses CAST() as cast_func_call", () => {
-    expect(parseExpr(`CAST(10 AS INT)`).type).toBe("cast_func_call");
+  it("parses CAST() as plain func_call with cast_func_args", () => {
+    expect(parseExpr(`CAST(10 AS INT)`)).toMatchInlineSnapshot(`
+      {
+        "args": {
+          "expr": {
+            "asKw": {
+              "name": "AS",
+              "text": "AS",
+              "type": "keyword",
+            },
+            "dataType": {
+              "name": {
+                "name": "INT",
+                "text": "INT",
+                "type": "keyword",
+              },
+              "type": "data_type_name",
+            },
+            "expr": {
+              "text": "10",
+              "type": "number_literal",
+              "value": 10,
+            },
+            "format": undefined,
+            "type": "cast_func_args",
+          },
+          "type": "paren_expr",
+        },
+        "name": {
+          "name": "CAST",
+          "text": "CAST",
+          "type": "identifier",
+        },
+        "type": "func_call",
+      }
+    `);
   });
 
   dialect(["postgresql", "plpgsql"], () => {

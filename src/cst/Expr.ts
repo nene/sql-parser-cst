@@ -8,7 +8,7 @@ import {
   PostgresqlOperator,
   PostgresqlOperatorExpr,
 } from "./dialects/Postgresql";
-import { AnyFuncCall } from "./FuncCall";
+import { FuncCall } from "./FuncCall";
 
 export type AllExprNodes =
   // Nodes in Expr type (except Literal & AnyFuncCall)
@@ -69,7 +69,7 @@ export type Expr =
   | ArrayLiteralExpr
   | ArrayExpr
   | StructExpr
-  | AnyFuncCall
+  | FuncCall
   | Literal;
 
 export interface ListExpr<T = Node> extends BaseNode {

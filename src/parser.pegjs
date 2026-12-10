@@ -8443,7 +8443,7 @@ special_func_call
 cast_func_call
   = name:cast_func_name args:(__ paren$cast_func_args)  {
     return loc({
-      type: "cast_func_call",
+      type: "func_call",
       name: name,
       args: read(args),
     });
@@ -8486,7 +8486,7 @@ cast_format_timezone
 raise_func_call
   = kw:RAISE args:(__ paren$raise_func_args) {
     return loc({
-      type: "raise_func_call",
+      type: "func_call",
       name: keywordToIdentifier(kw),
       args: read(args),
     });
@@ -8506,7 +8506,7 @@ raise_func_call_type_kw
 extract_func_call
   = kw:(EXTRACT __) args:paren$extract_func_args {
     return loc({
-      type: "extract_func_call",
+      type: "func_call",
       name: keywordToIdentifier(read(kw)),
       args,
     });
@@ -8600,7 +8600,7 @@ weekday_unit
 
 trim_func_call
   = kw:(TRIM __) args:paren$trim_func_args {
-    return loc({ type: "trim_func_call", name: keywordToIdentifier(read(kw)), args });
+    return loc({ type: "func_call", name: keywordToIdentifier(read(kw)), args });
   }
 
 trim_func_args
@@ -8631,7 +8631,7 @@ trim_func_args
 
 substring_func_call
   = kw:(substring_kw __) args:paren$substring_func_args {
-    return loc({ type: "substring_func_call", name: keywordToIdentifier(read(kw)), args });
+    return loc({ type: "func_call", name: keywordToIdentifier(read(kw)), args });
   }
 
 substring_kw = SUBSTRING / &mysql x:SUBSTR { return x; }
@@ -8667,7 +8667,7 @@ substring_func_escape_arg
 
 position_func_call
   = kw:(POSITION __) args:paren$position_func_args {
-    return loc({ type: "position_func_call", name: keywordToIdentifier(read(kw)), args });
+    return loc({ type: "func_call", name: keywordToIdentifier(read(kw)), args });
   }
 
 // Ideally we would use `expr IN expr`
@@ -8694,7 +8694,7 @@ position_func_args
 
 overlay_func_call
   = kw:(OVERLAY __) args:paren$overlay_func_args {
-    return loc({ type: "overlay_func_call", name: keywordToIdentifier(read(kw)), args });
+    return loc({ type: "func_call", name: keywordToIdentifier(read(kw)), args });
   }
 
 overlay_func_args

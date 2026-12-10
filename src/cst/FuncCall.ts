@@ -17,46 +17,38 @@ export type AllFuncCallNodes =
   | OverArg
   | NamedArg
   | HavingArg
-  | CastFuncCall
   | CastFuncArgs
   | CastFormat
   | CastFormatTimezone
-  | RaiseFuncCall
   | RaiseFuncArgs
-  | ExtractFuncCall
   | ExtractFuncArgs
   | WeekUnit
-  | TrimFuncCall
   | TrimFuncArgs
-  | SubstringFuncCall
   | SubstringFuncArgs
   | SubstringFuncFromArg
   | SubstringFuncForArg
   | SubstringFuncSimilarArg
   | SubstringFuncEscapeArg
-  | PositionFuncCall
   | PositionFuncArgs
-  | OverlayFuncCall
   | OverlayFuncArgs
   | OverlayFuncForArg;
-
-export type AnyFuncCall =
-  | FuncCall
-  | CastFuncCall
-  | RaiseFuncCall
-  | ExtractFuncCall
-  | TrimFuncCall
-  | SubstringFuncCall
-  | PositionFuncCall
-  | OverlayFuncCall;
 
 export interface FuncCall extends BaseNode {
   type: "func_call";
   name: Identifier | MemberExpr;
-  args?: ParenExpr<FuncArgs>;
+  args?: ParenExpr<FuncArgs | SpecialFuncArgs>;
   filter?: FilterArg;
   over?: OverArg;
 }
+
+type SpecialFuncArgs =
+  | CastFuncArgs
+  | RaiseFuncArgs
+  | ExtractFuncArgs
+  | TrimFuncArgs
+  | SubstringFuncArgs
+  | PositionFuncArgs
+  | OverlayFuncArgs;
 
 export interface FuncArgs extends BaseNode {
   type: "func_args";
@@ -97,12 +89,6 @@ export interface HavingArg extends BaseNode {
 }
 
 // Standard SQL CAST(foo AS TYPE)
-export interface CastFuncCall extends BaseNode {
-  type: "cast_func_call";
-  name: Identifier;
-  args: ParenExpr<CastFuncArgs>;
-}
-
 export interface CastFuncArgs extends BaseNode {
   type: "cast_func_args";
   expr: Expr;
@@ -125,24 +111,13 @@ export interface CastFormatTimezone extends BaseNode {
 }
 
 // SQLite only: RAISE(IGNORE, 'Message')
-export interface RaiseFuncCall extends BaseNode {
-  type: "raise_func_call";
-  name: Identifier;
-  args: ParenExpr<RaiseFuncArgs>;
-}
-
 export interface RaiseFuncArgs extends BaseNode {
   type: "raise_func_args";
   typeKw: Keyword<"IGNORE" | "ROLLBACK" | "ABORT" | "FAIL">;
   expr?: Expr;
 }
 
-export interface ExtractFuncCall extends BaseNode {
-  type: "extract_func_call";
-  name: Identifier;
-  args: ParenExpr<ExtractFuncArgs>;
-}
-
+// Standard SQL: EXTRACT(DAY FROM expr)
 export interface ExtractFuncArgs extends BaseNode {
   type: "extract_func_args";
   unit: IntervalUnit | WeekUnit | StringLiteral;
@@ -169,12 +144,6 @@ export interface WeekUnit extends BaseNode {
 }
 
 // PostgreSQL & MySQL
-export interface TrimFuncCall extends BaseNode {
-  type: "trim_func_call";
-  name: Identifier;
-  args: ParenExpr<TrimFuncArgs>;
-}
-
 export interface TrimFuncArgs extends BaseNode {
   type: "trim_func_args";
   modifierKw?: Keyword<"LEADING" | "TRAILING" | "BOTH">;
@@ -184,12 +153,6 @@ export interface TrimFuncArgs extends BaseNode {
 }
 
 // PostgreSQL & MySQL
-export interface SubstringFuncCall extends BaseNode {
-  type: "substring_func_call";
-  name: Identifier;
-  args: ParenExpr<SubstringFuncArgs>;
-}
-
 export interface SubstringFuncArgs extends BaseNode {
   type: "substring_func_args";
   arg: Expr;
@@ -226,12 +189,6 @@ export interface SubstringFuncEscapeArg extends BaseNode {
 }
 
 // PostgreSQL & MySQL
-export interface PositionFuncCall extends BaseNode {
-  type: "position_func_call";
-  name: Identifier;
-  args: ParenExpr<PositionFuncArgs>;
-}
-
 export interface PositionFuncArgs extends BaseNode {
   type: "position_func_args";
   substring: Expr;
@@ -240,12 +197,6 @@ export interface PositionFuncArgs extends BaseNode {
 }
 
 // PostgreSQL
-export interface OverlayFuncCall extends BaseNode {
-  type: "overlay_func_call";
-  name: Identifier;
-  args: ParenExpr<OverlayFuncArgs>;
-}
-
 export interface OverlayFuncArgs extends BaseNode {
   type: "overlay_func_args";
   string: Expr;
