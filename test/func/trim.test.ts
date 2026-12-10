@@ -1,11 +1,11 @@
 import { dialect, testExpr, testExprWc } from "../test_utils";
 
 describe("trim() function", () => {
-  dialect(["postgresql", "plpgsql", "mysql", "mariadb"], () => {
-    it("supports TRIM(arg1, arg2, ...)", () => {
-      testExprWc(`TRIM ( a, b, c )`);
-    });
+  it("supports ordinary function named TRIM()", () => {
+    testExpr(`TRIM('foo', 'bar')`);
+  });
 
+  dialect(["postgresql", "plpgsql", "mysql", "mariadb"], () => {
     ["", "LEADING", "TRAILING", "BOTH"].forEach((modifier) => {
       it(`supports TRIM(${modifier} ... FROM ...)`, () => {
         testExprWc(`TRIM(${modifier} 'xyz' FROM 'yxTomxx')`);
@@ -21,12 +21,6 @@ describe("trim() function", () => {
         testExprWc(`TRIM(${modifier} 'yxTomxx')`);
         testExprWc(`TRIM(${modifier} 'yxTomxx', 'bar', 'baz')`);
       });
-    });
-  });
-
-  dialect(["sqlite", "bigquery"], () => {
-    it("supports ordinary function named TRIM()", () => {
-      testExpr(`TRIM('foo', 'bar')`);
     });
   });
 });
