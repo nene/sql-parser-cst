@@ -8722,13 +8722,13 @@ json_object_func_call
   }
 
 json_object_func_args
-  = items:list$json_object_func_key_value_pair {
+  = items:list$json_key_value_pair {
     return loc({ type: "json_object_func_args", items });
   }
 
-json_object_func_key_value_pair
+json_key_value_pair
   = key:(expr __) op:(":" / VALUE) value:(__ expr) {
-    return loc({ type: "json_object_func_key_value_pair", key: read(key), operator: op, value: read(value) });
+    return loc({ type: "json_key_value_pair", key: read(key), operator: op, value: read(value) });
   }
 
 /**
@@ -9115,7 +9115,7 @@ list$grouping_element = .
 list$ident = .
 list$index_specification = .
 list$insert_column = .
-list$json_object_func_key_value_pair = .
+list$json_key_value_pair = .
 list$literal = .
 list$member_expr = .
 list$named_window = .

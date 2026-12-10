@@ -33,7 +33,7 @@ export type AllFuncCallNodes =
   | OverlayFuncArgs
   | OverlayFuncForArg
   | JsonObjectFuncArgs
-  | JsonObjectFuncKeyValuePair;
+  | JsonKeyValuePair;
 
 export interface FuncCall extends BaseNode {
   type: "func_call";
@@ -219,11 +219,11 @@ export interface OverlayFuncForArg extends BaseNode {
 // PostgreSQL
 export interface JsonObjectFuncArgs extends BaseNode {
   type: "json_object_func_args";
-  items: ListExpr<JsonObjectFuncKeyValuePair>;
+  items: ListExpr<JsonKeyValuePair>;
 }
 
-export interface JsonObjectFuncKeyValuePair extends BaseNode {
-  type: "json_object_func_key_value_pair";
+export interface JsonKeyValuePair extends BaseNode {
+  type: "json_key_value_pair";
   key: Expr;
   operator: ":" | Keyword<"VALUE">;
   value: Expr;

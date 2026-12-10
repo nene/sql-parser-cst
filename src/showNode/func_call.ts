@@ -60,6 +60,5 @@ export const funcCallMap: FullTransformMap<string, AllFuncCallNodes> = {
 
   // json_object()
   json_object_func_args: (node) => show([node.items]),
-  json_object_func_key_value_pair: (node) =>
-    show([node.key, node.operator, node.value]),
+  json_key_value_pair: (node) => show([node.key, node.operator, node.value]),
 };
