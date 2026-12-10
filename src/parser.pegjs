@@ -8439,6 +8439,7 @@ special_func_call
   / (&mysql / &postgres) e:substring_func_call { return e; }
   / (&mysql / &postgres) e:position_func_call { return e; }
   / &postgres e:overlay_func_call { return e; }
+  / &postgres e:json_object_func_call { return e; }
 
 cast_func_call
   = name:cast_func_name args:(__ paren$cast_func_args)  {
@@ -8713,6 +8714,21 @@ overlay_func_args
 overlay_func_for_arg
   = kw:(FOR __) forExpr:expr {
     return loc({ type: "overlay_func_for_arg", forKw: read(kw), for: forExpr });
+  }
+
+json_object_func_call
+  = kw:(JSON_OBJECT __) args:paren$json_object_func_args {
+    return loc({ type: "func_call", name: keywordToIdentifier(read(kw)), args });
+  }
+
+json_object_func_args
+  = items:list$json_object_func_key_value_pair {
+    return loc({ type: "json_object_func_args", items });
+  }
+
+json_object_func_key_value_pair
+  = key:(expr __) op:(":" / VALUE) value:(__ expr) {
+    return loc({ type: "json_object_func_key_value_pair", key: read(key), operator: op, value: read(value) });
   }
 
 /**
@@ -9000,6 +9016,7 @@ paren$expr = .
 paren$extract_func_args = .
 paren$func_args = .
 paren$join_expr = .
+paren$json_object_func_args = .
 paren$list$alias$column = .
 paren$list$alias$expr = .
 paren$list$alias$paren$list$column = .
@@ -9075,8 +9092,8 @@ list$alias$paren$list$column = .
 list$alias$relation_expr = .
 list$all_publication_object = .
 list$alter_action = .
-list$alter_view_action = .
 list$alter_type_action = .
+list$alter_view_action = .
 list$column = .
 list$column_assignment = .
 list$column_definition = .
@@ -9098,17 +9115,19 @@ list$grouping_element = .
 list$ident = .
 list$index_specification = .
 list$insert_column = .
+list$json_object_func_key_value_pair = .
 list$literal = .
 list$member_expr = .
 list$named_window = .
 list$number_literal = .
 list$partition_bound_from_to_value = .
 list$partition_bound_with_value = .
-list$privilege = .
 list$postgresql_option_element = .
+list$privilege = .
 list$procedure_param = .
 list$procedure_signature = .
 list$publication_object = .
+list$raise_option_element = .
 list$reindex_option = .
 list$relation_expr = .
 list$rename_action = .
@@ -9124,7 +9143,6 @@ list$transaction_mode = .
 list$transform_type = .
 list$trigger_transition = .
 list$type_param = .
-list$raise_option_element = .
 list$values_row = .
 list$variable = .
 list$view_column_definition = .
@@ -10458,6 +10476,7 @@ ISOYEAR             = kw:"ISOYEAR"i             !ident_part { return loc(createK
 ITERATE             = kw:"ITERATE"i             !ident_part { return loc(createKeyword(kw)); }
 JOIN                = kw:"JOIN"i                !ident_part { return loc(createKeyword(kw)); }
 JSON                = kw:"JSON"i                !ident_part { return loc(createKeyword(kw)); }
+JSON_OBJECT         = kw:"JSON_OBJECT"i         !ident_part { return loc(createKeyword(kw)); }
 JSONB               = kw:"JSONB"i               !ident_part { return loc(createKeyword(kw)); }
 JULIAN              = kw:"JULIAN"i              !ident_part { return loc(createKeyword(kw)); }
 KEY                 = kw:"KEY"i                 !ident_part { return loc(createKeyword(kw)); }

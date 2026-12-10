@@ -31,7 +31,9 @@ export type AllFuncCallNodes =
   | SubstringFuncEscapeArg
   | PositionFuncArgs
   | OverlayFuncArgs
-  | OverlayFuncForArg;
+  | OverlayFuncForArg
+  | JsonObjectFuncArgs
+  | JsonObjectFuncKeyValuePair;
 
 export interface FuncCall extends BaseNode {
   type: "func_call";
@@ -48,7 +50,8 @@ type SpecialFuncArgs =
   | TrimFuncArgs
   | SubstringFuncArgs
   | PositionFuncArgs
-  | OverlayFuncArgs;
+  | OverlayFuncArgs
+  | JsonObjectFuncArgs;
 
 export interface FuncArgs extends BaseNode {
   type: "func_args";
@@ -211,4 +214,17 @@ export interface OverlayFuncForArg extends BaseNode {
   type: "overlay_func_for_arg";
   forKw: Keyword<"FOR">;
   for: Expr;
+}
+
+// PostgreSQL
+export interface JsonObjectFuncArgs extends BaseNode {
+  type: "json_object_func_args";
+  items: ListExpr<JsonObjectFuncKeyValuePair>;
+}
+
+export interface JsonObjectFuncKeyValuePair extends BaseNode {
+  type: "json_object_func_key_value_pair";
+  key: Expr;
+  operator: ":" | Keyword<"VALUE">;
+  value: Expr;
 }
