@@ -8438,6 +8438,7 @@ special_func_call
   / (&mysql / &postgres) e:trim_func_call { return e; }
   / (&mysql / &postgres) e:substring_func_call { return e; }
   / (&mysql / &postgres) e:position_func_call { return e; }
+  / &postgres e:overlay_func_call { return e; }
 
 cast_func_call
   = name:cast_func_name args:(__ paren$cast_func_args)  {
@@ -8691,6 +8692,29 @@ position_func_args
       inKw: read(inKw),
       string,
     });
+  }
+
+overlay_func_call
+  = kw:(OVERLAY __) args:paren$overlay_func_args {
+    return loc({ type: "overlay_func_call", name: keywordToIdentifier(read(kw)), args });
+  }
+
+overlay_func_args
+  = &postgres string:(expr __) placingKw:(PLACING __) placing:(expr __) fromKw:(FROM __) from:expr forArg:(__ overlay_func_for_arg)? {
+    return loc({
+      type: "overlay_func_args",
+      string: read(string),
+      placingKw: read(placingKw),
+      placing: read(placing),
+      fromKw: read(fromKw),
+      from: read(from),
+      for: read(forArg),
+    });
+  }
+
+overlay_func_for_arg
+  = kw:(FOR __) forExpr:expr {
+    return loc({ type: "overlay_func_for_arg", forKw: read(kw), for: forExpr });
   }
 
 /**
@@ -9012,6 +9036,7 @@ paren$list$variable = .
 paren$list$view_column_definition = .
 paren$mysql_full_text_match_args = .
 paren$number_literal = .
+paren$overlay_func_args = .
 paren$pivot_for_in = .
 paren$position_func_args = .
 paren$postgresql_op = .
@@ -10558,6 +10583,7 @@ OUT                 = kw:"OUT"i                 !ident_part { return loc(createK
 OUTER               = kw:"OUTER"i               !ident_part { return loc(createKeyword(kw)); }
 OUTFILE             = kw:"OUTFILE"i             !ident_part { return loc(createKeyword(kw)); }
 OVER                = kw:"OVER"i                !ident_part { return loc(createKeyword(kw)); }
+OVERLAY             = kw:"OVERLAY"i             !ident_part { return loc(createKeyword(kw)); }
 OVERRIDING          = kw:"OVERRIDING"i          !ident_part { return loc(createKeyword(kw)); }
 OVERWRITE           = kw:"OVERWRITE"i           !ident_part { return loc(createKeyword(kw)); }
 OWNED               = kw:"OWNED"i               !ident_part { return loc(createKeyword(kw)); }
@@ -10576,6 +10602,7 @@ PERMISSIVE          = kw:"PERMISSIVE"i          !ident_part { return loc(createK
 PERSIST             = kw:"PERSIST"i             !ident_part { return loc(createKeyword(kw)); }
 PERSIST_ONLY        = kw:"PERSIST_ONLY"i        !ident_part { return loc(createKeyword(kw)); }
 PIVOT               = kw:"PIVOT"i               !ident_part { return loc(createKeyword(kw)); }
+PLACING             = kw:"PLACING"i             !ident_part { return loc(createKeyword(kw)); }
 PLAIN               = kw:"PLAIN"i               !ident_part { return loc(createKeyword(kw)); }
 PLAN                = kw:"PLAN"i                !ident_part { return loc(createKeyword(kw)); }
 POLICIES            = kw:"POLICIES"i            !ident_part { return loc(createKeyword(kw)); }

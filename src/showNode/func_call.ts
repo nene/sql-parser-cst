@@ -50,4 +50,17 @@ export const funcCallMap: FullTransformMap<string, AllFuncCallNodes> = {
   // position()
   position_func_call: (node) => show([node.name, node.args]),
   position_func_args: (node) => show([node.substring, node.inKw, node.string]),
+
+  // overlay()
+  overlay_func_call: (node) => show([node.name, node.args]),
+  overlay_func_args: (node) =>
+    show([
+      node.string,
+      node.placingKw,
+      node.placing,
+      node.fromKw,
+      node.from,
+      node.for,
+    ]),
+  overlay_func_for_arg: (node) => show([node.forKw, node.for]),
 };

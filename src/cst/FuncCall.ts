@@ -35,7 +35,10 @@ export type AllFuncCallNodes =
   | SubstringFuncSimilarArg
   | SubstringFuncEscapeArg
   | PositionFuncCall
-  | PositionFuncArgs;
+  | PositionFuncArgs
+  | OverlayFuncCall
+  | OverlayFuncArgs
+  | OverlayFuncForArg;
 
 export type AnyFuncCall =
   | FuncCall
@@ -44,7 +47,8 @@ export type AnyFuncCall =
   | ExtractFuncCall
   | TrimFuncCall
   | SubstringFuncCall
-  | PositionFuncCall;
+  | PositionFuncCall
+  | OverlayFuncCall;
 
 export interface FuncCall extends BaseNode {
   type: "func_call";
@@ -231,4 +235,27 @@ export interface PositionFuncArgs extends BaseNode {
   substring: Expr;
   inKw: Keyword<"IN">;
   string: Expr;
+}
+
+// PostgreSQL
+export interface OverlayFuncCall extends BaseNode {
+  type: "overlay_func_call";
+  name: Identifier;
+  args: ParenExpr<OverlayFuncArgs>;
+}
+
+export interface OverlayFuncArgs extends BaseNode {
+  type: "overlay_func_args";
+  string: Expr;
+  placingKw: Keyword<"PLACING">;
+  placing: Expr;
+  fromKw: Keyword<"FROM">;
+  from: Expr;
+  for?: OverlayFuncForArg;
+}
+
+export interface OverlayFuncForArg extends BaseNode {
+  type: "overlay_func_for_arg";
+  forKw: Keyword<"FOR">;
+  for: Expr;
 }
