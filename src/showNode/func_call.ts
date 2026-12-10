@@ -27,7 +27,8 @@ export const funcCallMap: FullTransformMap<string, AllFuncCallNodes> = {
 
   // raise()
   raise_func_call: (node) => show([node.name, node.args]),
-  raise_func_call_type: (node) => show(node.typeKw),
+  raise_func_args: (node) =>
+    show([node.typeKw, node.expr ? [",", node.expr] : []]),
 
   // extract()
   extract_func_call: (node) => show([node.name, node.args]),

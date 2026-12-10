@@ -12,22 +12,17 @@ describe("raise function", () => {
       testExprWc(`RAISE(FAIL, 'My error')`);
     });
 
-    it("parses RAISE() as raise_func_call containing raise_func_call_type", () => {
+    it("parses RAISE() as raise_func_call containing raise_func_args", () => {
       expect(parseExpr(`RAISE(IGNORE)`)).toMatchInlineSnapshot(`
         {
           "args": {
             "expr": {
-              "items": [
-                {
-                  "type": "raise_func_call_type",
-                  "typeKw": {
-                    "name": "IGNORE",
-                    "text": "IGNORE",
-                    "type": "keyword",
-                  },
-                },
-              ],
-              "type": "list_expr",
+              "type": "raise_func_args",
+              "typeKw": {
+                "name": "IGNORE",
+                "text": "IGNORE",
+                "type": "keyword",
+              },
             },
             "type": "paren_expr",
           },

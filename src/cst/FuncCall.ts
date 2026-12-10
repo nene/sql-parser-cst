@@ -22,7 +22,7 @@ export type AllFuncCallNodes =
   | CastFormat
   | CastFormatTimezone
   | RaiseFuncCall
-  | RaiseFuncCallType
+  | RaiseFuncArgs
   | ExtractFuncCall
   | ExtractFuncArgs
   | WeekUnit
@@ -124,15 +124,17 @@ export interface CastFormatTimezone extends BaseNode {
   timezone: StringLiteral;
 }
 
+// SQLite only: RAISE(IGNORE, 'Message')
 export interface RaiseFuncCall extends BaseNode {
   type: "raise_func_call";
   name: Identifier;
-  args: ParenExpr<ListExpr<RaiseFuncCallType | StringLiteral>>;
+  args: ParenExpr<RaiseFuncArgs>;
 }
 
-export interface RaiseFuncCallType extends BaseNode {
-  type: "raise_func_call_type";
+export interface RaiseFuncArgs extends BaseNode {
+  type: "raise_func_args";
   typeKw: Keyword<"IGNORE" | "ROLLBACK" | "ABORT" | "FAIL">;
+  expr?: Expr;
 }
 
 export interface ExtractFuncCall extends BaseNode {

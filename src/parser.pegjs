@@ -8484,7 +8484,7 @@ cast_format_timezone
   }
 
 raise_func_call
-  = kw:RAISE args:(__ paren$raise_args) {
+  = kw:RAISE args:(__ paren$raise_func_args) {
     return loc({
       type: "raise_func_call",
       name: keywordToIdentifier(kw),
@@ -8492,18 +8492,16 @@ raise_func_call
     });
   }
 
-raise_args
-  = head:raise_func_call_type tail:(__ "," __ string_literal)* {
-    return loc(createListExpr(head, tail));
+raise_func_args
+  = typeKw:(raise_func_call_type_kw __) "," expr:(__ expr) {
+    return loc({ type: "raise_func_args", typeKw: read(typeKw), expr: read(expr) });
+  }
+  / typeKw:raise_func_call_type_kw {
+    return loc({ type: "raise_func_args", typeKw });
   }
 
-raise_func_call_type
-  = kw:(IGNORE / ROLLBACK / ABORT / FAIL) {
-    return loc({
-      type: "raise_func_call_type",
-      typeKw: kw,
-    });
-  }
+raise_func_call_type_kw
+  = IGNORE / ROLLBACK / ABORT / FAIL
 
 extract_func_call
   = kw:(EXTRACT __) args:paren$extract_func_args {
@@ -9041,7 +9039,7 @@ paren$pivot_for_in = .
 paren$position_func_args = .
 paren$postgresql_op = .
 paren$pragma_value = .
-paren$raise_args = .
+paren$raise_func_args = .
 paren$sequence_option_list = .
 paren$string_literal = .
 paren$substring_func_args = .
