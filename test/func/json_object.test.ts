@@ -33,17 +33,25 @@ describe("json_object() function", () => {
       testExprWc(`JSON_OBJECT('key1': 25 ABSENT ON NULL)`);
     });
 
+    it("supports JSON_OBJECT(... WITH UNIQUE KEYS )", () => {
+      testExprWc(`JSON_OBJECT('key1': 25 WITH UNIQUE)`);
+      testExprWc(`JSON_OBJECT('key1': 25 WITH UNIQUE KEYS)`);
+      testExprWc(`JSON_OBJECT('key1': 25 WITHOUT UNIQUE)`);
+      testExprWc(`JSON_OBJECT('key1': 25 WITHOUT UNIQUE KEYS)`);
+    });
+
     it("supports JSON_OBJECT(... RETURNING )", () => {
       testExprWc(`JSON_OBJECT('key1': 25 RETURNING INT)`);
       testExprWc(`JSON_OBJECT('key1': 25 RETURNING TEXT FORMAT JSON)`);
       testExprWc(`JSON_OBJECT('key1': 25 RETURNING TEXT FORMAT JSON ENCODING utf8)`);
     });
 
-    it("supports JSON_OBJECT(... WITH UNIQUE KEYS )", () => {
-      testExprWc(`JSON_OBJECT('key1': 25 WITH UNIQUE)`);
-      testExprWc(`JSON_OBJECT('key1': 25 WITH UNIQUE KEYS)`);
-      testExprWc(`JSON_OBJECT('key1': 25 WITHOUT UNIQUE)`);
-      testExprWc(`JSON_OBJECT('key1': 25 WITHOUT UNIQUE KEYS)`);
+    it("supports empty key-value list", () => {
+      testExprWc(`JSON_OBJECT ( )`);
+    });
+
+    it("supports empty key-value list followed by clauses", () => {
+      testExprWc(`JSON_OBJECT(NULL ON NULL WITH UNIQUE RETURNING TEXT)`);
     });
   });
 });

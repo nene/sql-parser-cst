@@ -8722,7 +8722,7 @@ json_object_func_call
   }
 
 json_object_func_args
-  = items:list$json_key_value_pair clauses:(__ json_object_clause)* {
+  = items:(list$json_key_value_pair / empty_list) clauses:(__ json_object_clause)* {
     return loc({ type: "json_object_func_args", items, clauses: clauses.map(read) });
   }
 
