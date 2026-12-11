@@ -35,7 +35,10 @@ export type AllFuncCallNodes =
   | JsonObjectFuncArgs
   | JsonKeyValuePair
   | JsonValueExpr
-  | JsonFormatClause;
+  | JsonFormatClause
+  | JsonObjectNullClause
+  | JsonReturningClause
+  | JsonKeyUniquenessClause;
 
 export interface FuncCall extends BaseNode {
   type: "func_call";
@@ -222,6 +225,11 @@ export interface OverlayFuncForArg extends BaseNode {
 export interface JsonObjectFuncArgs extends BaseNode {
   type: "json_object_func_args";
   items: ListExpr<JsonKeyValuePair>;
+  clauses: (
+    | JsonObjectNullClause
+    | JsonReturningClause
+    | JsonKeyUniquenessClause
+  )[];
 }
 
 export interface JsonKeyValuePair extends BaseNode {
@@ -242,4 +250,24 @@ export interface JsonFormatClause extends BaseNode {
   formatJsonKw: [Keyword<"FORMAT">, Keyword<"JSON">];
   encodingKw?: Keyword<"ENCODING">;
   encoding?: Identifier;
+}
+
+export interface JsonObjectNullClause extends BaseNode {
+  type: "json_object_null_clause";
+  nullOrAbsentKw: Keyword<"NULL" | "ABSENT">;
+  onNullKw: [Keyword<"ON">, Keyword<"NULL">];
+}
+
+export interface JsonReturningClause extends BaseNode {
+  type: "json_returning_clause";
+  returningKw: Keyword<"RETURNING">;
+  dataType: DataType;
+  format?: JsonFormatClause;
+}
+
+export interface JsonKeyUniquenessClause extends BaseNode {
+  type: "json_key_uniqueness_clause";
+  withKw: Keyword<"WITH" | "WITHOUT">;
+  uniqueKw: Keyword<"UNIQUE">;
+  keysKw?: Keyword<"KEYS">;
 }

@@ -59,9 +59,14 @@ export const funcCallMap: FullTransformMap<string, AllFuncCallNodes> = {
   overlay_func_for_arg: (node) => show([node.forKw, node.for]),
 
   // json_object()
-  json_object_func_args: (node) => show([node.items]),
+  json_object_func_args: (node) => show([node.items, node.clauses]),
   json_key_value_pair: (node) => show([node.key, node.operator, node.value]),
   json_value_expr: (node) => show([node.value, node.format]),
   json_format_clause: (node) =>
     show([node.formatJsonKw, node.encodingKw, node.encoding]),
+  json_object_null_clause: (node) => show([node.nullOrAbsentKw, node.onNullKw]),
+  json_returning_clause: (node) =>
+    show([node.returningKw, node.dataType, node.format]),
+  json_key_uniqueness_clause: (node) =>
+    show([node.withKw, node.uniqueKw, node.keysKw]),
 };

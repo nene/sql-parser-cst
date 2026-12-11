@@ -8722,8 +8722,8 @@ json_object_func_call
   }
 
 json_object_func_args
-  = items:list$json_key_value_pair {
-    return loc({ type: "json_object_func_args", items });
+  = items:list$json_key_value_pair clauses:(__ json_object_clause)* {
+    return loc({ type: "json_object_func_args", items, clauses: clauses.map(read) });
   }
 
 json_key_value_pair
@@ -8747,6 +8747,38 @@ json_format_clause
   }
   / kw:(FORMAT __ JSON) {
     return loc({ type: "json_format_clause", formatJsonKw: read(kw), });
+  }
+
+json_object_clause
+  = json_object_null_clause / json_returning_clause / json_key_uniqueness_clause
+
+json_object_null_clause
+  = kw:(NULL / ABSENT) onNullKw:(__ ON __ NULL) {
+    return loc({
+      type: "json_object_null_clause",
+      nullOrAbsentKw: read(kw),
+      onNullKw: read(onNullKw),
+    });
+  }
+
+json_returning_clause
+  = kw:(RETURNING __) dataType:data_type format:(__ json_format_clause)? {
+    return loc({
+      type: "json_returning_clause",
+      returningKw: read(kw),
+      dataType,
+      format: read(format),
+    });
+  }
+
+json_key_uniqueness_clause
+  = kw:(WITHOUT / WITH) uniqueKw:(__ UNIQUE) keysKw:(__ KEYS)? {
+    return loc({
+      type: "json_key_uniqueness_clause",
+      withKw: read(kw),
+      uniqueKw: read(uniqueKw),
+      keysKw: read(keysKw),
+    });
   }
 
 /**
@@ -10207,6 +10239,7 @@ unreserved_keyword
 
 /*! keywords:start */
 ABORT               = kw:"ABORT"i               !ident_part { return loc(createKeyword(kw)); }
+ABSENT              = kw:"ABSENT"i              !ident_part { return loc(createKeyword(kw)); }
 ACCESS              = kw:"ACCESS"i              !ident_part { return loc(createKeyword(kw)); }
 ACTION              = kw:"ACTION"i              !ident_part { return loc(createKeyword(kw)); }
 ADD                 = kw:"ADD"i                 !ident_part { return loc(createKeyword(kw)); }
@@ -10500,6 +10533,7 @@ JSONB               = kw:"JSONB"i               !ident_part { return loc(createK
 JULIAN              = kw:"JULIAN"i              !ident_part { return loc(createKeyword(kw)); }
 KEY                 = kw:"KEY"i                 !ident_part { return loc(createKeyword(kw)); }
 KEY_BLOCK_SIZE      = kw:"KEY_BLOCK_SIZE"i      !ident_part { return loc(createKeyword(kw)); }
+KEYS                = kw:"KEYS"i                !ident_part { return loc(createKeyword(kw)); }
 LAG                 = kw:"LAG"i                 !ident_part { return loc(createKeyword(kw)); }
 LANGUAGE            = kw:"LANGUAGE"i            !ident_part { return loc(createKeyword(kw)); }
 LARGE               = kw:"LARGE"i               !ident_part { return loc(createKeyword(kw)); }
