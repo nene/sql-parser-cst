@@ -33,7 +33,9 @@ export type AllFuncCallNodes =
   | OverlayFuncArgs
   | OverlayFuncForArg
   | JsonObjectFuncArgs
-  | JsonKeyValuePair;
+  | JsonKeyValuePair
+  | JsonValueExpr
+  | JsonFormatClause;
 
 export interface FuncCall extends BaseNode {
   type: "func_call";
@@ -226,5 +228,18 @@ export interface JsonKeyValuePair extends BaseNode {
   type: "json_key_value_pair";
   key: Expr;
   operator: ":" | Keyword<"VALUE">;
+  value: JsonValueExpr;
+}
+
+export interface JsonValueExpr extends BaseNode {
+  type: "json_value_expr";
   value: Expr;
+  format?: JsonFormatClause;
+}
+
+export interface JsonFormatClause extends BaseNode {
+  type: "json_format_clause";
+  formatJsonKw: [Keyword<"FORMAT">, Keyword<"JSON">];
+  encodingKw?: Keyword<"ENCODING">;
+  encoding?: Identifier;
 }

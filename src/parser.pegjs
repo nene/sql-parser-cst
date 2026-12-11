@@ -8727,8 +8727,26 @@ json_object_func_args
   }
 
 json_key_value_pair
-  = key:(expr __) op:(":" / VALUE) value:(__ expr) {
+  = key:(expr __) op:(":" / VALUE) value:(__ json_value_expr) {
     return loc({ type: "json_key_value_pair", key: read(key), operator: op, value: read(value) });
+  }
+
+json_value_expr
+  = value:expr format:(__ json_format_clause)? {
+    return loc({ type: "json_value_expr", value: read(value), format: read(format) });
+  }
+
+json_format_clause
+  = kw:(FORMAT __ JSON) encodingKw:(__ ENCODING) encoding:(__ ident) {
+    return loc({
+      type: "json_format_clause",
+      formatJsonKw: read(kw),
+      encodingKw: read(encodingKw),
+      encoding: read(encoding),
+    });
+  }
+  / kw:(FORMAT __ JSON) {
+    return loc({ type: "json_format_clause", formatJsonKw: read(kw), });
   }
 
 /**
@@ -10358,6 +10376,7 @@ ELSE                = kw:"ELSE"i                !ident_part { return loc(createK
 ELSEIF              = kw:"ELSEIF"i              !ident_part { return loc(createKeyword(kw)); }
 ENABLE              = kw:"ENABLE"i              !ident_part { return loc(createKeyword(kw)); }
 ENCLOSED            = kw:"ENCLOSED"i            !ident_part { return loc(createKeyword(kw)); }
+ENCODING            = kw:"ENCODING"i            !ident_part { return loc(createKeyword(kw)); }
 ENCRYPTED           = kw:"ENCRYPTED"i           !ident_part { return loc(createKeyword(kw)); }
 ENCRYPTION          = kw:"ENCRYPTION"i          !ident_part { return loc(createKeyword(kw)); }
 END                 = kw:"END"i                 !ident_part { return loc(createKeyword(kw)); }

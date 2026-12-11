@@ -13,5 +13,13 @@ describe("json_object() function", () => {
     it("supports JSON_OBJECT(key VALUE val, key VALUE val)", () => {
       testExprWc(`JSON_OBJECT( 'key1' VALUE 25, 'key2' VALUE 42 )`);
     });
+
+    it("supports JSON_OBJECT(key VALUE val FORMAT JSON)", () => {
+      testExprWc(`JSON_OBJECT( 'key1' VALUE 25 FORMAT JSON )`);
+    });
+
+    it("supports JSON_OBJECT(key VALUE val FORMAT JSON ENCODING ...)", () => {
+      testExprWc(`JSON_OBJECT( 'key1' VALUE 25 FORMAT JSON ENCODING utf8 )`);
+    });
   });
 });
