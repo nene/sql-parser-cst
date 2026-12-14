@@ -33,6 +33,7 @@ export type AllFuncCallNodes =
   | OverlayFuncArgs
   | OverlayFuncForArg
   | JsonObjectFuncArgs
+  | JsonArrayFuncArgs
   | JsonKeyValuePair
   | JsonValueExpr
   | JsonFormatClause
@@ -230,6 +231,13 @@ export interface JsonObjectFuncArgs extends BaseNode {
     | JsonReturningClause
     | JsonKeyUniquenessClause
   )[];
+}
+
+// PostgreSQL
+export interface JsonArrayFuncArgs extends BaseNode {
+  type: "json_array_func_args";
+  items: ListExpr<JsonValueExpr> | ListExpr<SubSelect>;
+  clauses: (JsonObjectNullClause | JsonReturningClause)[];
 }
 
 export interface JsonKeyValuePair extends BaseNode {

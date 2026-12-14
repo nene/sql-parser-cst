@@ -8440,6 +8440,7 @@ special_func_call
   / (&mysql / &postgres) e:position_func_call { return e; }
   / &postgres e:overlay_func_call { return e; }
   / &postgres e:json_object_func_call { return e; }
+  / &postgres e:json_array_func_call { return e; }
 
 cast_func_call
   = name:cast_func_name args:(__ paren$cast_func_args)  {
@@ -8726,6 +8727,22 @@ json_object_func_args
     return loc({ type: "json_object_func_args", items, clauses: clauses.map(read) });
   }
 
+json_array_func_call
+  =  kw:(JSON_ARRAY __) args:paren$json_array_func_args {
+    return loc({ type: "func_call", name: keywordToIdentifier(read(kw)), args });
+  }
+
+json_array_func_args
+  = items:(list$json_value_expr) clauses:(__ json_array_clause)* {
+    return loc({ type: "json_array_func_args", items, clauses: clauses.map(read) });
+  }
+  / select:sub_select clauses:(__ json_returning_clause)* {
+    return loc({ type: "json_array_func_args", items: createListExpr(select, []), clauses: clauses.map(read) });
+  }
+  / empty:empty_list clauses:(__ json_returning_clause)* {
+    return loc({ type: "json_array_func_args", items: empty, clauses: clauses.map(read) });
+  }
+
 json_key_value_pair
   = key:(expr __) op:(":" / VALUE) value:(__ json_value_expr) {
     return loc({ type: "json_key_value_pair", key: read(key), operator: op, value: read(value) });
@@ -8751,6 +8768,9 @@ json_format_clause
 
 json_object_clause
   = json_object_null_clause / json_returning_clause / json_key_uniqueness_clause
+
+json_array_clause
+  = json_object_null_clause / json_returning_clause
 
 json_object_null_clause
   = kw:(NULL / ABSENT) onNullKw:(__ ON __ NULL) {
@@ -9066,6 +9086,7 @@ paren$expr = .
 paren$extract_func_args = .
 paren$func_args = .
 paren$join_expr = .
+paren$json_array_func_args = .
 paren$json_object_func_args = .
 paren$list$alias$column = .
 paren$list$alias$expr = .
@@ -9166,6 +9187,7 @@ list$ident = .
 list$index_specification = .
 list$insert_column = .
 list$json_key_value_pair = .
+list$json_value_expr = .
 list$literal = .
 list$member_expr = .
 list$named_window = .
@@ -10528,6 +10550,7 @@ ISOYEAR             = kw:"ISOYEAR"i             !ident_part { return loc(createK
 ITERATE             = kw:"ITERATE"i             !ident_part { return loc(createKeyword(kw)); }
 JOIN                = kw:"JOIN"i                !ident_part { return loc(createKeyword(kw)); }
 JSON                = kw:"JSON"i                !ident_part { return loc(createKeyword(kw)); }
+JSON_ARRAY          = kw:"JSON_ARRAY"i          !ident_part { return loc(createKeyword(kw)); }
 JSON_OBJECT         = kw:"JSON_OBJECT"i         !ident_part { return loc(createKeyword(kw)); }
 JSONB               = kw:"JSONB"i               !ident_part { return loc(createKeyword(kw)); }
 JULIAN              = kw:"JULIAN"i              !ident_part { return loc(createKeyword(kw)); }
