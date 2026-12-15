@@ -8765,6 +8765,11 @@ json_object_func_args
       return loc({ type: "json_object_func_args", items, clauses: clauses.map(read) });
     }
 
+json_key_value_pair
+  = key:(expr __) op:(":" / VALUE) value:(__ json_value_expr) {
+    return loc({ type: "json_key_value_pair", key: read(key), operator: op, value: read(value) });
+  }
+
 // JSON_ARRAY(val1, val2, val3, ...)
 json_array_func_call
   = kw:(JSON_ARRAY __) args:paren$json_array_func_args {
@@ -8780,11 +8785,6 @@ json_array_func_args
   }
   / empty:empty_list clauses:(__ json_returning_clause)* {
     return loc({ type: "json_array_func_args", items: empty, clauses: clauses.map(read) });
-  }
-
-json_key_value_pair
-  = key:(expr __) op:(":" / VALUE) value:(__ json_value_expr) {
-    return loc({ type: "json_key_value_pair", key: read(key), operator: op, value: read(value) });
   }
 
 json_value_expr
