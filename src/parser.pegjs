@@ -8450,6 +8450,7 @@ postgresql_special_func_call
   / substring_func_call
   / position_func_call
   / overlay_func_call
+  / json_func_call
   / json_object_func_call
   / json_array_func_call
 
@@ -8741,6 +8742,17 @@ overlay_func_for_arg
     return loc({ type: "overlay_func_for_arg", forKw: read(kw), for: forExpr });
   }
 
+// JSON(expr [FORMAT JSON] [WITH UNIQUE])
+json_func_call
+  = kw:(JSON __) args:paren$json_func_args {
+    return loc({ type: "func_call", name: keywordToIdentifier(read(kw)), args });
+  }
+
+json_func_args
+  = arg:json_value_expr clauses:(__ json_key_uniqueness_clause)* {
+    return loc({ type: "json_func_args", arg, clauses: clauses.map(read) });
+  }
+
 // JSON_OBJECT(key: val, key: val)
 json_object_func_call
   = kw:(JSON_OBJECT __) args:paren$json_object_func_args {
@@ -8755,7 +8767,7 @@ json_object_func_args
 
 // JSON_ARRAY(val1, val2, val3, ...)
 json_array_func_call
-  =  kw:(JSON_ARRAY __) args:paren$json_array_func_args {
+  = kw:(JSON_ARRAY __) args:paren$json_array_func_args {
     return loc({ type: "func_call", name: keywordToIdentifier(read(kw)), args });
   }
 
@@ -9108,6 +9120,7 @@ paren$extract_func_args = .
 paren$func_args = .
 paren$join_expr = .
 paren$json_array_func_args = .
+paren$json_func_args = .
 paren$json_object_func_args = .
 paren$list$alias$column = .
 paren$list$alias$expr = .
