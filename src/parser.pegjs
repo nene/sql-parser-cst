@@ -8453,6 +8453,7 @@ postgresql_special_func_call
   / json_func_call
   / json_object_func_call
   / json_array_func_call
+  / json_serialize_func_call
 
 mysql_special_func_call
   = extract_func_call
@@ -8785,6 +8786,17 @@ json_array_func_args
   }
   / empty:empty_list clauses:(__ json_returning_clause)* {
     return loc({ type: "json_array_func_args", items: empty, clauses: clauses.map(read) });
+  }
+
+// JSON_SERIALIZE(expr [FORMAT JSON] [RETURNING])
+json_serialize_func_call
+  = kw:(JSON_SERIALIZE __) args:paren$json_serialize_func_args {
+    return loc({ type: "func_call", name: keywordToIdentifier(read(kw)), args });
+  }
+
+json_serialize_func_args
+  = arg:json_value_expr clauses:(__ json_returning_clause)* {
+    return loc({ type: "json_serialize_func_args", arg, clauses: clauses.map(read) });
   }
 
 json_value_expr
@@ -9122,6 +9134,7 @@ paren$join_expr = .
 paren$json_array_func_args = .
 paren$json_func_args = .
 paren$json_object_func_args = .
+paren$json_serialize_func_args = .
 paren$list$alias$column = .
 paren$list$alias$expr = .
 paren$list$alias$paren$list$column = .
@@ -10586,6 +10599,7 @@ JOIN                = kw:"JOIN"i                !ident_part { return loc(createK
 JSON                = kw:"JSON"i                !ident_part { return loc(createKeyword(kw)); }
 JSON_ARRAY          = kw:"JSON_ARRAY"i          !ident_part { return loc(createKeyword(kw)); }
 JSON_OBJECT         = kw:"JSON_OBJECT"i         !ident_part { return loc(createKeyword(kw)); }
+JSON_SERIALIZE      = kw:"JSON_SERIALIZE"i      !ident_part { return loc(createKeyword(kw)); }
 JSONB               = kw:"JSONB"i               !ident_part { return loc(createKeyword(kw)); }
 JULIAN              = kw:"JULIAN"i              !ident_part { return loc(createKeyword(kw)); }
 KEY                 = kw:"KEY"i                 !ident_part { return loc(createKeyword(kw)); }
