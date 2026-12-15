@@ -8723,9 +8723,10 @@ json_object_func_call
   }
 
 json_object_func_args
-  = items:(list$json_key_value_pair / empty_list) clauses:(__ json_object_clause)* {
-    return loc({ type: "json_object_func_args", items, clauses: clauses.map(read) });
-  }
+  = items:(list$json_key_value_pair / empty_list)
+    clauses:(__ (json_null_clause / json_returning_clause / json_key_uniqueness_clause))* {
+      return loc({ type: "json_object_func_args", items, clauses: clauses.map(read) });
+    }
 
 json_array_func_call
   =  kw:(JSON_ARRAY __) args:paren$json_array_func_args {
@@ -8733,7 +8734,7 @@ json_array_func_call
   }
 
 json_array_func_args
-  = items:(list$json_value_expr) clauses:(__ json_array_clause)* {
+  = items:(list$json_value_expr) clauses:(__ (json_null_clause / json_returning_clause))* {
     return loc({ type: "json_array_func_args", items, clauses: clauses.map(read) });
   }
   / select:sub_select clauses:(__ json_returning_clause)* {
@@ -8765,12 +8766,6 @@ json_format_clause
   / kw:(FORMAT __ JSON) {
     return loc({ type: "json_format_clause", formatJsonKw: read(kw), });
   }
-
-json_object_clause
-  = json_null_clause / json_returning_clause / json_key_uniqueness_clause
-
-json_array_clause
-  = json_null_clause / json_returning_clause
 
 json_null_clause
   = kw:(NULL / ABSENT) onNullKw:(__ ON __ NULL) {
