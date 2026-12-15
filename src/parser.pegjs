@@ -8459,6 +8459,7 @@ mysql_special_func_call
   / substring_func_call
   / position_func_call
 
+// CAST(expr AS type)
 cast_func_call
   = name:cast_func_name args:(__ paren$cast_func_args)  {
     return loc({
@@ -8502,6 +8503,7 @@ cast_format_timezone
     });
   }
 
+// RAISE(ABORT, 'message')
 raise_func_call
   = kw:RAISE args:(__ paren$raise_func_args) {
     return loc({
@@ -8522,6 +8524,7 @@ raise_func_args
 raise_func_call_type_kw
   = IGNORE / ROLLBACK / ABORT / FAIL
 
+// EXTRACT(DAY FROM expr)
 extract_func_call
   = kw:(EXTRACT __) args:paren$extract_func_args {
     return loc({
@@ -8617,6 +8620,7 @@ weekday_unit
   / FRIDAY
   / SATURDAY
 
+// TRIM(LEADING '_' FROM expr)
 trim_func_call
   = kw:(TRIM __) args:paren$trim_func_args {
     return loc({ type: "func_call", name: keywordToIdentifier(read(kw)), args });
@@ -8648,6 +8652,7 @@ trim_func_args
     });
   }
 
+// SUBSTRING(text FROM int FOR int)
 substring_func_call
   = kw:(substring_kw __) args:paren$substring_func_args {
     return loc({ type: "func_call", name: keywordToIdentifier(read(kw)), args });
@@ -8684,6 +8689,7 @@ substring_func_escape_arg
     return loc({ type: "substring_func_escape_arg", escapeKw: read(kw), escape });
   }
 
+// POSITION('foo' IN 'foobar')
 position_func_call
   = kw:(POSITION __) args:paren$position_func_args {
     return loc({ type: "func_call", name: keywordToIdentifier(read(kw)), args });
@@ -8711,6 +8717,7 @@ position_func_args
     });
   }
 
+// OVERLAY(expr PLACING expr FROM expr)
 overlay_func_call
   = kw:(OVERLAY __) args:paren$overlay_func_args {
     return loc({ type: "func_call", name: keywordToIdentifier(read(kw)), args });
@@ -8734,6 +8741,7 @@ overlay_func_for_arg
     return loc({ type: "overlay_func_for_arg", forKw: read(kw), for: forExpr });
   }
 
+// JSON_OBJECT(key: val, key: val)
 json_object_func_call
   = kw:(JSON_OBJECT __) args:paren$json_object_func_args {
     return loc({ type: "func_call", name: keywordToIdentifier(read(kw)), args });
@@ -8745,6 +8753,7 @@ json_object_func_args
       return loc({ type: "json_object_func_args", items, clauses: clauses.map(read) });
     }
 
+// JSON_ARRAY(val1, val2, val3, ...)
 json_array_func_call
   =  kw:(JSON_ARRAY __) args:paren$json_array_func_args {
     return loc({ type: "func_call", name: keywordToIdentifier(read(kw)), args });
