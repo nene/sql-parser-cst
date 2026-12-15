@@ -8767,15 +8767,15 @@ json_format_clause
   }
 
 json_object_clause
-  = json_object_null_clause / json_returning_clause / json_key_uniqueness_clause
+  = json_null_clause / json_returning_clause / json_key_uniqueness_clause
 
 json_array_clause
-  = json_object_null_clause / json_returning_clause
+  = json_null_clause / json_returning_clause
 
-json_object_null_clause
+json_null_clause
   = kw:(NULL / ABSENT) onNullKw:(__ ON __ NULL) {
     return loc({
-      type: "json_object_null_clause",
+      type: "json_null_clause",
       nullOrAbsentKw: read(kw),
       onNullKw: read(onNullKw),
     });

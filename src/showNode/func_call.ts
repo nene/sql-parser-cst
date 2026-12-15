@@ -65,7 +65,7 @@ export const funcCallMap: FullTransformMap<string, AllFuncCallNodes> = {
   json_value_expr: (node) => show([node.value, node.format]),
   json_format_clause: (node) =>
     show([node.formatJsonKw, node.encodingKw, node.encoding]),
-  json_object_null_clause: (node) => show([node.nullOrAbsentKw, node.onNullKw]),
+  json_null_clause: (node) => show([node.nullOrAbsentKw, node.onNullKw]),
   json_returning_clause: (node) =>
     show([node.returningKw, node.dataType, node.format]),
   json_key_uniqueness_clause: (node) =>

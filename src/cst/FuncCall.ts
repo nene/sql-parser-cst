@@ -37,7 +37,7 @@ export type AllFuncCallNodes =
   | JsonKeyValuePair
   | JsonValueExpr
   | JsonFormatClause
-  | JsonObjectNullClause
+  | JsonNullClause
   | JsonReturningClause
   | JsonKeyUniquenessClause;
 
@@ -226,18 +226,14 @@ export interface OverlayFuncForArg extends BaseNode {
 export interface JsonObjectFuncArgs extends BaseNode {
   type: "json_object_func_args";
   items: ListExpr<JsonKeyValuePair>;
-  clauses: (
-    | JsonObjectNullClause
-    | JsonReturningClause
-    | JsonKeyUniquenessClause
-  )[];
+  clauses: (JsonNullClause | JsonReturningClause | JsonKeyUniquenessClause)[];
 }
 
 // PostgreSQL
 export interface JsonArrayFuncArgs extends BaseNode {
   type: "json_array_func_args";
   items: ListExpr<JsonValueExpr> | ListExpr<SubSelect>;
-  clauses: (JsonObjectNullClause | JsonReturningClause)[];
+  clauses: (JsonNullClause | JsonReturningClause)[];
 }
 
 export interface JsonKeyValuePair extends BaseNode {
@@ -260,8 +256,8 @@ export interface JsonFormatClause extends BaseNode {
   encoding?: Identifier;
 }
 
-export interface JsonObjectNullClause extends BaseNode {
-  type: "json_object_null_clause";
+export interface JsonNullClause extends BaseNode {
+  type: "json_null_clause";
   nullOrAbsentKw: Keyword<"NULL" | "ABSENT">;
   onNullKw: [Keyword<"ON">, Keyword<"NULL">];
 }
