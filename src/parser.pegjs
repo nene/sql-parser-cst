@@ -8433,14 +8433,31 @@ primary_paren_expr
 
 special_func_call
   = cast_func_call
-  / &sqlite e:raise_func_call { return e; }
-  / (&mysql / &bigquery / &postgres) e:extract_func_call { return e; }
-  / (&mysql / &postgres) e:trim_func_call { return e; }
-  / (&mysql / &postgres) e:substring_func_call { return e; }
-  / (&mysql / &postgres) e:position_func_call { return e; }
-  / &postgres e:overlay_func_call { return e; }
-  / &postgres e:json_object_func_call { return e; }
-  / &postgres e:json_array_func_call { return e; }
+  / &sqlite x:sqlite_special_func_call { return x; }
+  / &bigquery x:bigquery_special_func_call { return x; }
+  / &postgres x:postgresql_special_func_call { return x; }
+  / &mysql x:mysql_special_func_call { return x; }
+
+sqlite_special_func_call
+  = raise_func_call
+
+bigquery_special_func_call
+  = extract_func_call
+
+postgresql_special_func_call
+  = extract_func_call
+  / trim_func_call
+  / substring_func_call
+  / position_func_call
+  / overlay_func_call
+  / json_object_func_call
+  / json_array_func_call
+
+mysql_special_func_call
+  = extract_func_call
+  / trim_func_call
+  / substring_func_call
+  / position_func_call
 
 cast_func_call
   = name:cast_func_name args:(__ paren$cast_func_args)  {
