@@ -8457,6 +8457,7 @@ postgresql_special_func_call
   / json_exists_func_call
   / json_value_func_call
   / json_query_func_call
+  / json_table_func_call
 
 mysql_special_func_call
   = extract_func_call
@@ -8835,6 +8836,22 @@ json_query_func_args
     return loc({ type: "json_query_func_args", args, clauses: clauses.map(read) });
   }
 
+// JSON_TABLE(...COLUMNS(...))
+json_table_func_call
+  = kw:(JSON_TABLE __) args:paren$json_table_func_args {
+    return loc({ type: "func_call", name: keywordToIdentifier(read(kw)), args });
+  }
+
+json_table_func_args
+  = args:json_func_arg_pair columnsKw:(__ COLUMNS) columns:(__ paren$list$json_table_column_definition) {
+    return loc({
+      type: "json_table_func_args",
+      args,
+      columnsKw: read(columnsKw),
+      columns: read(columns),
+    });
+  }
+
 json_func_arg_pair
   = head:json_value_expr tail:(__ "," arg2:__ expr)|1| {
     return createListExpr(head, tail);
@@ -8930,6 +8947,15 @@ json_wrapper_clause
       withOrWithoutKw: read(kw),
       conditionalOrUnconditionalKw: read(conditionalKw),
       wrapperKw: read(wrapperKw),
+    });
+  }
+
+json_table_column_definition
+  = name:ident dataType:(__ data_type) {
+    return loc({
+      type: "json_table_column_definition",
+      name: read(name),
+      dataType: read(dataType),
     });
   }
 
@@ -9224,6 +9250,7 @@ paren$json_func_args = .
 paren$json_object_func_args = .
 paren$json_query_func_args = .
 paren$json_serialize_func_args = .
+paren$json_table_func_args = .
 paren$json_value_func_args = .
 paren$list$alias$column = .
 paren$list$alias$expr = .
@@ -9243,6 +9270,7 @@ paren$list$grouping_element = .
 paren$list$ident = .
 paren$list$index_specification = .
 paren$list$insert_column = .
+paren$list$json_table_column_definition = .
 paren$list$literal = .
 paren$list$member_expr = .
 paren$list$partition_bound_from_to_value = .
@@ -9325,6 +9353,7 @@ list$ident = .
 list$index_specification = .
 list$insert_column = .
 list$json_key_value_pair = .
+list$json_table_column_definition = .
 list$json_value_expr = .
 list$literal = .
 list$member_expr = .
@@ -10696,6 +10725,7 @@ JSON_EXISTS         = kw:"JSON_EXISTS"i         !ident_part { return loc(createK
 JSON_OBJECT         = kw:"JSON_OBJECT"i         !ident_part { return loc(createKeyword(kw)); }
 JSON_QUERY          = kw:"JSON_QUERY"i          !ident_part { return loc(createKeyword(kw)); }
 JSON_SERIALIZE      = kw:"JSON_SERIALIZE"i      !ident_part { return loc(createKeyword(kw)); }
+JSON_TABLE          = kw:"JSON_TABLE"i          !ident_part { return loc(createKeyword(kw)); }
 JSON_VALUE          = kw:"JSON_VALUE"i          !ident_part { return loc(createKeyword(kw)); }
 JSONB               = kw:"JSONB"i               !ident_part { return loc(createKeyword(kw)); }
 JULIAN              = kw:"JULIAN"i              !ident_part { return loc(createKeyword(kw)); }

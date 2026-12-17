@@ -72,6 +72,9 @@ export const funcCallMap: FullTransformMap<string, AllFuncCallNodes> = {
   json_value_func_args: (node) => show([node.args, node.clauses]),
   // json_query()
   json_query_func_args: (node) => show([node.args, node.clauses]),
+  // json_table()
+  json_table_func_args: (node) =>
+    show([node.args, node.columnsKw, node.columns]),
 
   json_key_value_pair: (node) => show([node.key, node.operator, node.value]),
   json_value_expr: (node) => show([node.value, node.format]),
@@ -94,4 +97,5 @@ export const funcCallMap: FullTransformMap<string, AllFuncCallNodes> = {
       node.conditionalOrUnconditionalKw,
       node.wrapperKw,
     ]),
+  json_table_column_definition: (node) => show([node.name, node.dataType]),
 };

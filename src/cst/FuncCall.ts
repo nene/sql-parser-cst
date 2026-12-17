@@ -40,6 +40,7 @@ export type AllFuncCallNodes =
   | JsonExistsFuncArgs
   | JsonValueFuncArgs
   | JsonQueryFuncArgs
+  | JsonTableFuncArgs
   | JsonKeyValuePair
   | JsonValueExpr
   | JsonFormatClause
@@ -51,7 +52,8 @@ export type AllFuncCallNodes =
   | JsonDefaultBehavior
   | JsonStandardBehavior
   | JsonQuotesClause
-  | JsonWrapperClause;
+  | JsonWrapperClause
+  | JsonTableColumnDefinition;
 
 export interface FuncCall extends BaseNode {
   type: "func_call";
@@ -75,7 +77,8 @@ type SpecialFuncArgs =
   | JsonSerializeFuncArgs
   | JsonExistsFuncArgs
   | JsonValueFuncArgs
-  | JsonQueryFuncArgs;
+  | JsonQueryFuncArgs
+  | JsonTableFuncArgs;
 
 export interface FuncArgs extends BaseNode {
   type: "func_args";
@@ -295,6 +298,14 @@ export interface JsonQueryFuncArgs extends BaseNode {
   )[];
 }
 
+// PostgreSQL
+export interface JsonTableFuncArgs extends BaseNode {
+  type: "json_table_func_args";
+  args: ListExpr<JsonValueExpr | Expr>;
+  columnsKw: Keyword<"COLUMNS">;
+  columns: ParenExpr<ListExpr<JsonTableColumnDefinition>>;
+}
+
 export interface JsonKeyValuePair extends BaseNode {
   type: "json_key_value_pair";
   key: Expr;
@@ -376,4 +387,10 @@ export interface JsonWrapperClause extends BaseNode {
   withOrWithoutKw: Keyword<"WITH" | "WITHOUT">;
   conditionalOrUnconditionalKw?: Keyword<"CONDITIONAL" | "UNCONDITIONAL">;
   wrapperKw: Keyword<"WRAPPER"> | [Keyword<"ARRAY">, Keyword<"WRAPPER">];
+}
+
+export interface JsonTableColumnDefinition extends BaseNode {
+  type: "json_table_column_definition";
+  name: Identifier;
+  dataType: DataType;
 }
