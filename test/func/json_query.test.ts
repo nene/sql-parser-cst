@@ -1,5 +1,6 @@
 import { dialect, testExprWc } from "../test_utils";
 
+// The arguments of this function are superset of JSON_QUERY() and JSON_VALUE()
 describe("json_query() function", () => {
   it("supports JSON_QUERY() as plain func_call", () => {
     testExprWc(`JSON_QUERY('{"a": 1}', 'a')`);

@@ -1,6 +1,6 @@
 import { dialect, testExprWc } from "../test_utils";
 
-// Note: This function is very-very similar to JSON_EXISTS()
+// The arguments of this function are subset of JSON_QUERY()
 describe("json_value() function", () => {
   it("supports JSON_VALUE() as plain func_call", () => {
     testExprWc(`JSON_VALUE('{"a": 1}', 'a')`);

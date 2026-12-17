@@ -1,5 +1,6 @@
 import { dialect, testExprWc } from "../test_utils";
 
+// The arguments of this function are subset of JSON_QUERY()
 describe("json_exists() function", () => {
   it("supports JSON_EXISTS() as plain func_call", () => {
     testExprWc(`JSON_EXISTS('{"a": 1}', 'a')`);
