@@ -8454,6 +8454,7 @@ postgresql_special_func_call
   / json_object_func_call
   / json_array_func_call
   / json_serialize_func_call
+  / json_exists_func_call
 
 mysql_special_func_call
   = extract_func_call
@@ -8799,6 +8800,22 @@ json_serialize_func_args
     return loc({ type: "json_serialize_func_args", arg, clauses: clauses.map(read) });
   }
 
+// JSON_EXISTS(expr, expr [PASSING expr AS name] [ON ERROR])
+json_exists_func_call
+  = kw:(JSON_EXISTS __) args:paren$json_exists_func_args {
+    return loc({ type: "func_call", name: keywordToIdentifier(read(kw)), args });
+  }
+
+json_exists_func_args
+  = args:json_exists_func_args_args clauses:(__ (json_passing_clause / json_on_error_clause))* {
+    return loc({ type: "json_exists_func_args", args, clauses: clauses.map(read) });
+  }
+
+json_exists_func_args_args
+  = head:json_value_expr tail:(__ "," arg2:__ expr)|1| {
+    return createListExpr(head, tail);
+  }
+
 json_value_expr
   = value:expr format:(__ json_format_clause)? {
     return loc({ type: "json_value_expr", value: read(value), format: read(format) });
@@ -8844,6 +8861,32 @@ json_key_uniqueness_clause
       uniqueKw: read(uniqueKw),
       keysKw: read(keysKw),
     });
+  }
+
+json_passing_clause
+  = kw:(PASSING __) args:list$alias$json_value_expr {
+    return loc({
+      type: "json_passing_clause",
+      passingKw: read(kw),
+      args,
+    });
+  }
+
+json_on_error_clause
+  = behavior:json_behavior kw:(__ ON __ ERROR) {
+    return loc({
+      type: "json_on_error_clause",
+      behavior,
+      onErrorKw: read(kw)
+    });
+  }
+
+json_behavior
+  = kw:(DEFAULT __) expr:expr {
+    return loc({ type: "json_default_behavior", defaultKw: read(kw), expr });
+  }
+  / kw:(ERROR / NULL / TRUE / FALSE / UNKNOWN / EMPTY __ ARRAY / EMPTY __ OBJECT / EMPTY) {
+    return loc({ type: "json_standard_behavior", typeKw: read(kw) });
   }
 
 /**
@@ -9132,6 +9175,7 @@ paren$extract_func_args = .
 paren$func_args = .
 paren$join_expr = .
 paren$json_array_func_args = .
+paren$json_exists_func_args = .
 paren$json_func_args = .
 paren$json_object_func_args = .
 paren$json_serialize_func_args = .
@@ -9206,6 +9250,7 @@ list$__template__
 list$alias$column = .
 list$alias$expr = .
 list$alias$func_call = .
+list$alias$json_value_expr = .
 list$alias$paren$list$column = .
 list$alias$relation_expr = .
 list$all_publication_object = .
@@ -9293,6 +9338,7 @@ alias$column = .
 alias$entity_name = .
 alias$expr = .
 alias$func_call = .
+alias$json_value_expr = .
 alias$paren$compound_select_stmt = .
 alias$paren$list$column = .
 alias$relation_expr = .
@@ -10476,6 +10522,7 @@ DYNAMIC             = kw:"DYNAMIC"i             !ident_part { return loc(createK
 EACH                = kw:"EACH"i                !ident_part { return loc(createKeyword(kw)); }
 ELSE                = kw:"ELSE"i                !ident_part { return loc(createKeyword(kw)); }
 ELSEIF              = kw:"ELSEIF"i              !ident_part { return loc(createKeyword(kw)); }
+EMPTY               = kw:"EMPTY"i               !ident_part { return loc(createKeyword(kw)); }
 ENABLE              = kw:"ENABLE"i              !ident_part { return loc(createKeyword(kw)); }
 ENCLOSED            = kw:"ENCLOSED"i            !ident_part { return loc(createKeyword(kw)); }
 ENCODING            = kw:"ENCODING"i            !ident_part { return loc(createKeyword(kw)); }
@@ -10598,6 +10645,7 @@ ITERATE             = kw:"ITERATE"i             !ident_part { return loc(createK
 JOIN                = kw:"JOIN"i                !ident_part { return loc(createKeyword(kw)); }
 JSON                = kw:"JSON"i                !ident_part { return loc(createKeyword(kw)); }
 JSON_ARRAY          = kw:"JSON_ARRAY"i          !ident_part { return loc(createKeyword(kw)); }
+JSON_EXISTS         = kw:"JSON_EXISTS"i         !ident_part { return loc(createKeyword(kw)); }
 JSON_OBJECT         = kw:"JSON_OBJECT"i         !ident_part { return loc(createKeyword(kw)); }
 JSON_SERIALIZE      = kw:"JSON_SERIALIZE"i      !ident_part { return loc(createKeyword(kw)); }
 JSONB               = kw:"JSONB"i               !ident_part { return loc(createKeyword(kw)); }
@@ -10735,6 +10783,7 @@ PARAMETER           = kw:"PARAMETER"i           !ident_part { return loc(createK
 PARSER              = kw:"PARSER"i              !ident_part { return loc(createKeyword(kw)); }
 PARTIAL             = kw:"PARTIAL"i             !ident_part { return loc(createKeyword(kw)); }
 PARTITION           = kw:"PARTITION"i           !ident_part { return loc(createKeyword(kw)); }
+PASSING             = kw:"PASSING"i             !ident_part { return loc(createKeyword(kw)); }
 PASSWORD            = kw:"PASSWORD"i            !ident_part { return loc(createKeyword(kw)); }
 PERCENT             = kw:"PERCENT"i             !ident_part { return loc(createKeyword(kw)); }
 PERCENT_RANK        = kw:"PERCENT_RANK"i        !ident_part { return loc(createKeyword(kw)); }

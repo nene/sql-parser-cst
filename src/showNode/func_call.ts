@@ -66,6 +66,8 @@ export const funcCallMap: FullTransformMap<string, AllFuncCallNodes> = {
   json_array_func_args: (node) => show([node.items, node.clauses]),
   // json_serialize()
   json_serialize_func_args: (node) => show([node.arg, node.clauses]),
+  // json_exists()
+  json_exists_func_args: (node) => show([node.args, node.clauses]),
 
   json_key_value_pair: (node) => show([node.key, node.operator, node.value]),
   json_value_expr: (node) => show([node.value, node.format]),
@@ -76,4 +78,8 @@ export const funcCallMap: FullTransformMap<string, AllFuncCallNodes> = {
     show([node.returningKw, node.dataType, node.format]),
   json_key_uniqueness_clause: (node) =>
     show([node.withKw, node.uniqueKw, node.keysKw]),
+  json_passing_clause: (node) => show([node.passingKw, node.args]),
+  json_on_error_clause: (node) => show([node.behavior, node.onErrorKw]),
+  json_default_behavior: (node) => show([node.defaultKw, node.expr]),
+  json_standard_behavior: (node) => show([node.typeKw]),
 };

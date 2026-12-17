@@ -1,3 +1,4 @@
+import { Alias } from "./Alias";
 import { BaseNode, Keyword, AllColumns } from "./Base";
 import { DataType, IntervalUnit } from "./DataType";
 import { Identifier, MemberExpr, ParenExpr, ListExpr, Expr } from "./Expr";
@@ -36,12 +37,17 @@ export type AllFuncCallNodes =
   | JsonObjectFuncArgs
   | JsonArrayFuncArgs
   | JsonSerializeFuncArgs
+  | JsonExistsFuncArgs
   | JsonKeyValuePair
   | JsonValueExpr
   | JsonFormatClause
   | JsonNullClause
   | JsonReturningClause
-  | JsonKeyUniquenessClause;
+  | JsonKeyUniquenessClause
+  | JsonPassingClause
+  | JsonOnErrorClause
+  | JsonDefaultBehavior
+  | JsonStandardBehavior;
 
 export interface FuncCall extends BaseNode {
   type: "func_call";
@@ -62,7 +68,8 @@ type SpecialFuncArgs =
   | JsonFuncArgs
   | JsonObjectFuncArgs
   | JsonArrayFuncArgs
-  | JsonSerializeFuncArgs;
+  | JsonSerializeFuncArgs
+  | JsonExistsFuncArgs;
 
 export interface FuncArgs extends BaseNode {
   type: "func_args";
@@ -255,6 +262,13 @@ export interface JsonSerializeFuncArgs extends BaseNode {
   clauses: JsonReturningClause[];
 }
 
+// PostgreSQL
+export interface JsonExistsFuncArgs extends BaseNode {
+  type: "json_exists_func_args";
+  args: ListExpr<JsonValueExpr | Expr>;
+  clauses: (JsonPassingClause | JsonOnErrorClause)[];
+}
+
 export interface JsonKeyValuePair extends BaseNode {
   type: "json_key_value_pair";
   key: Expr;
@@ -293,4 +307,31 @@ export interface JsonKeyUniquenessClause extends BaseNode {
   withKw: Keyword<"WITH" | "WITHOUT">;
   uniqueKw: Keyword<"UNIQUE">;
   keysKw?: Keyword<"KEYS">;
+}
+
+export interface JsonPassingClause extends BaseNode {
+  type: "json_passing_clause";
+  passingKw: Keyword<"PASSING">;
+  args: ListExpr<Alias<JsonValueExpr>>;
+}
+
+export interface JsonOnErrorClause extends BaseNode {
+  type: "json_on_error_clause";
+  behavior: JsonBehavior;
+  onErrorKw?: [Keyword<"ON">, Keyword<"ERROR">];
+}
+
+type JsonBehavior = JsonDefaultBehavior | JsonStandardBehavior;
+
+export interface JsonDefaultBehavior extends BaseNode {
+  type: "json_default_behavior";
+  defaultKw: Keyword<"DEFAULT">;
+  expr: Expr;
+}
+
+export interface JsonStandardBehavior extends BaseNode {
+  type: "json_standard_behavior";
+  typeKw:
+    | Keyword<"ERROR" | "NULL" | "TRUE" | "FALSE" | "UNKNOWN" | "EMPTY">
+    | [Keyword<"EMPTY">, Keyword<"ARRAY" | "OBJECT">];
 }
