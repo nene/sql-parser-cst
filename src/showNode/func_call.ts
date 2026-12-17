@@ -70,6 +70,8 @@ export const funcCallMap: FullTransformMap<string, AllFuncCallNodes> = {
   json_exists_func_args: (node) => show([node.args, node.clauses]),
   // json_value()
   json_value_func_args: (node) => show([node.args, node.clauses]),
+  // json_query()
+  json_query_func_args: (node) => show([node.args, node.clauses]),
 
   json_key_value_pair: (node) => show([node.key, node.operator, node.value]),
   json_value_expr: (node) => show([node.value, node.format]),

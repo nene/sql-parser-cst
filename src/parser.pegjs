@@ -8456,6 +8456,7 @@ postgresql_special_func_call
   / json_serialize_func_call
   / json_exists_func_call
   / json_value_func_call
+  / json_query_func_call
 
 mysql_special_func_call
   = extract_func_call
@@ -8812,7 +8813,7 @@ json_exists_func_args
     return loc({ type: "json_exists_func_args", args, clauses: clauses.map(read) });
   }
 
-// JSON_VALUE(expr, expr [PASSING expr AS name] [ON ERROR])
+// JSON_VALUE(expr, expr [PASSING expr AS name] [RETURNING] [ON ERROR])
 json_value_func_call
   = kw:(JSON_VALUE __) args:paren$json_value_func_args {
     return loc({ type: "func_call", name: keywordToIdentifier(read(kw)), args });
@@ -8821,6 +8822,17 @@ json_value_func_call
 json_value_func_args
   = args:json_func_arg_pair clauses:(__ (json_passing_clause / json_returning_clause / json_behavior_clause))* {
     return loc({ type: "json_value_func_args", args, clauses: clauses.map(read) });
+  }
+
+// JSON_QUERY(expr, expr [PASSING expr AS name] [RETURNING] [ON ERROR])
+json_query_func_call
+  = kw:(JSON_QUERY __) args:paren$json_query_func_args {
+    return loc({ type: "func_call", name: keywordToIdentifier(read(kw)), args });
+  }
+
+json_query_func_args
+  = args:json_func_arg_pair clauses:(__ (json_passing_clause / json_returning_clause / json_behavior_clause))* {
+    return loc({ type: "json_query_func_args", args, clauses: clauses.map(read) });
   }
 
 json_func_arg_pair
@@ -9191,6 +9203,7 @@ paren$json_array_func_args = .
 paren$json_exists_func_args = .
 paren$json_func_args = .
 paren$json_object_func_args = .
+paren$json_query_func_args = .
 paren$json_serialize_func_args = .
 paren$json_value_func_args = .
 paren$list$alias$column = .
@@ -10661,6 +10674,7 @@ JSON                = kw:"JSON"i                !ident_part { return loc(createK
 JSON_ARRAY          = kw:"JSON_ARRAY"i          !ident_part { return loc(createKeyword(kw)); }
 JSON_EXISTS         = kw:"JSON_EXISTS"i         !ident_part { return loc(createKeyword(kw)); }
 JSON_OBJECT         = kw:"JSON_OBJECT"i         !ident_part { return loc(createKeyword(kw)); }
+JSON_QUERY          = kw:"JSON_QUERY"i          !ident_part { return loc(createKeyword(kw)); }
 JSON_SERIALIZE      = kw:"JSON_SERIALIZE"i      !ident_part { return loc(createKeyword(kw)); }
 JSON_VALUE          = kw:"JSON_VALUE"i          !ident_part { return loc(createKeyword(kw)); }
 JSONB               = kw:"JSONB"i               !ident_part { return loc(createKeyword(kw)); }
