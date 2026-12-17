@@ -22,6 +22,17 @@ describe("json_query() function", () => {
       testExprWc(`JSON_QUERY( '{}', '$x' RETURNING INT FORMAT JSON ENCODING UTF8)`);
     });
 
+    it("supports JSON_QUERY(... WRAPPER)", () => {
+      testExprWc(`JSON_QUERY( '{}', 'a' WITHOUT WRAPPER)`);
+      testExprWc(`JSON_QUERY( '{}', 'a' WITHOUT ARRAY	WRAPPER)`);
+      testExprWc(`JSON_QUERY( '{}', 'a' WITH WRAPPER)`);
+      testExprWc(`JSON_QUERY( '{}', 'a' WITH ARRAY WRAPPER)`);
+      testExprWc(`JSON_QUERY( '{}', 'a' WITH CONDITIONAL WRAPPER)`);
+      testExprWc(`JSON_QUERY( '{}', 'a' WITH CONDITIONAL ARRAY WRAPPER)`);
+      testExprWc(`JSON_QUERY( '{}', 'a' WITH UNCONDITIONAL WRAPPER)`);
+      testExprWc(`JSON_QUERY( '{}', 'a' WITH UNCONDITIONAL ARRAY WRAPPER)`);
+    });
+
     it("supports JSON_QUERY(... {KEEP | OMIT} QUOTES)", () => {
       testExprWc(`JSON_QUERY( '{}', 'a' KEEP QUOTES)`);
       testExprWc(`JSON_QUERY( '{}', 'a' OMIT QUOTES)`);

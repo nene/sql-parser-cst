@@ -8831,7 +8831,7 @@ json_query_func_call
   }
 
 json_query_func_args
-  = args:json_func_arg_pair clauses:(__ (json_passing_clause / json_returning_clause / json_quotes_clause / json_behavior_clause))* {
+  = args:json_func_arg_pair clauses:(__ (json_passing_clause / json_returning_clause / json_wrapper_clause / json_quotes_clause / json_behavior_clause))* {
     return loc({ type: "json_query_func_args", args, clauses: clauses.map(read) });
   }
 
@@ -8920,6 +8920,16 @@ json_quotes_clause
       type: "json_quotes_clause",
       keepOrOmitKw: read(kw),
       quotesKw: read(quotesKw),
+    });
+  }
+
+json_wrapper_clause
+  = kw:(WITH / WITHOUT) conditionalKw:(__ CONDITIONAL / __ UNCONDITIONAL)? wrapperKw:(__ ARRAY __ WRAPPER / __ WRAPPER) {
+    return loc({
+      type: "json_wrapper_clause",
+      withOrWithoutKw: read(kw),
+      conditionalOrUnconditionalKw: read(conditionalKw),
+      wrapperKw: read(wrapperKw),
     });
   }
 
@@ -10476,6 +10486,7 @@ COMPACT             = kw:"COMPACT"i             !ident_part { return loc(createK
 COMPRESSED          = kw:"COMPRESSED"i          !ident_part { return loc(createKeyword(kw)); }
 COMPRESSION         = kw:"COMPRESSION"i         !ident_part { return loc(createKeyword(kw)); }
 CONCURRENTLY        = kw:"CONCURRENTLY"i        !ident_part { return loc(createKeyword(kw)); }
+CONDITIONAL         = kw:"CONDITIONAL"i         !ident_part { return loc(createKeyword(kw)); }
 CONFIGURATION       = kw:"CONFIGURATION"i       !ident_part { return loc(createKeyword(kw)); }
 CONFLICT            = kw:"CONFLICT"i            !ident_part { return loc(createKeyword(kw)); }
 CONNECT             = kw:"CONNECT"i             !ident_part { return loc(createKeyword(kw)); }
@@ -11010,6 +11021,7 @@ TYPES               = kw:"TYPES"i               !ident_part { return loc(createK
 UESCAPE             = kw:"UESCAPE"i             !ident_part { return loc(createKeyword(kw)); }
 UNBOUNDED           = kw:"UNBOUNDED"i           !ident_part { return loc(createKeyword(kw)); }
 UNCOMMITTED         = kw:"UNCOMMITTED"i         !ident_part { return loc(createKeyword(kw)); }
+UNCONDITIONAL       = kw:"UNCONDITIONAL"i       !ident_part { return loc(createKeyword(kw)); }
 UNDEFINED           = kw:"UNDEFINED"i           !ident_part { return loc(createKeyword(kw)); }
 UNION               = kw:"UNION"i               !ident_part { return loc(createKeyword(kw)); }
 UNIQUE              = kw:"UNIQUE"i              !ident_part { return loc(createKeyword(kw)); }

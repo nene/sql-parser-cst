@@ -50,7 +50,8 @@ export type AllFuncCallNodes =
   | JsonBehaviorClause
   | JsonDefaultBehavior
   | JsonStandardBehavior
-  | JsonQuotesClause;
+  | JsonQuotesClause
+  | JsonWrapperClause;
 
 export interface FuncCall extends BaseNode {
   type: "func_call";
@@ -290,6 +291,7 @@ export interface JsonQueryFuncArgs extends BaseNode {
     | JsonReturningClause
     | JsonBehaviorClause
     | JsonQuotesClause
+    | JsonWrapperClause
   )[];
 }
 
@@ -367,4 +369,11 @@ export interface JsonQuotesClause extends BaseNode {
   quotesKw:
     | Keyword<"QUOTES">
     | [Keyword<"QUOTES">, Keyword<"ON">, Keyword<"SCALAR">, Keyword<"STRING">];
+}
+
+export interface JsonWrapperClause extends BaseNode {
+  type: "json_wrapper_clause";
+  withOrWithoutKw: Keyword<"WITH" | "WITHOUT">;
+  conditionalOrUnconditionalKw?: Keyword<"CONDITIONAL" | "UNCONDITIONAL">;
+  wrapperKw: Keyword<"WRAPPER"> | [Keyword<"ARRAY">, Keyword<"WRAPPER">];
 }
