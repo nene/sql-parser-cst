@@ -68,6 +68,8 @@ export const funcCallMap: FullTransformMap<string, AllFuncCallNodes> = {
   json_serialize_func_args: (node) => show([node.arg, node.clauses]),
   // json_exists()
   json_exists_func_args: (node) => show([node.args, node.clauses]),
+  // json_value()
+  json_value_func_args: (node) => show([node.args, node.clauses]),
 
   json_key_value_pair: (node) => show([node.key, node.operator, node.value]),
   json_value_expr: (node) => show([node.value, node.format]),

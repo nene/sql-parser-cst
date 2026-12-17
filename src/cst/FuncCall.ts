@@ -38,6 +38,7 @@ export type AllFuncCallNodes =
   | JsonArrayFuncArgs
   | JsonSerializeFuncArgs
   | JsonExistsFuncArgs
+  | JsonValueFuncArgs
   | JsonKeyValuePair
   | JsonValueExpr
   | JsonFormatClause
@@ -69,7 +70,8 @@ type SpecialFuncArgs =
   | JsonObjectFuncArgs
   | JsonArrayFuncArgs
   | JsonSerializeFuncArgs
-  | JsonExistsFuncArgs;
+  | JsonExistsFuncArgs
+  | JsonValueFuncArgs;
 
 export interface FuncArgs extends BaseNode {
   type: "func_args";
@@ -267,6 +269,13 @@ export interface JsonExistsFuncArgs extends BaseNode {
   type: "json_exists_func_args";
   args: ListExpr<JsonValueExpr | Expr>;
   clauses: (JsonPassingClause | JsonOnErrorClause)[];
+}
+
+// PostgreSQL
+export interface JsonValueFuncArgs extends BaseNode {
+  type: "json_value_func_args";
+  args: ListExpr<JsonValueExpr | Expr>;
+  clauses: (JsonPassingClause | JsonReturningClause | JsonOnErrorClause)[];
 }
 
 export interface JsonKeyValuePair extends BaseNode {
