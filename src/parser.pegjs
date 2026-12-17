@@ -8808,7 +8808,7 @@ json_exists_func_call
   }
 
 json_exists_func_args
-  = args:json_func_arg_pair clauses:(__ (json_passing_clause / json_on_error_clause))* {
+  = args:json_func_arg_pair clauses:(__ (json_passing_clause / json_behavior_clause))* {
     return loc({ type: "json_exists_func_args", args, clauses: clauses.map(read) });
   }
 
@@ -8819,7 +8819,7 @@ json_value_func_call
   }
 
 json_value_func_args
-  = args:json_func_arg_pair clauses:(__ (json_passing_clause / json_returning_clause / json_on_error_clause))* {
+  = args:json_func_arg_pair clauses:(__ (json_passing_clause / json_returning_clause / json_behavior_clause))* {
     return loc({ type: "json_value_func_args", args, clauses: clauses.map(read) });
   }
 
@@ -8884,12 +8884,13 @@ json_passing_clause
     });
   }
 
-json_on_error_clause
-  = behavior:json_behavior kw:(__ ON __ ERROR) {
+json_behavior_clause
+  = behavior:json_behavior onKw:(__ ON) errorKw:(__ (ERROR / EMPTY)) {
     return loc({
-      type: "json_on_error_clause",
+      type: "json_behavior_clause",
       behavior,
-      onErrorKw: read(kw)
+      onKw: read(onKw)
+      errorOrEmptyKw: read(errorKw)
     });
   }
 

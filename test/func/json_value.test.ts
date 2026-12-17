@@ -35,8 +35,26 @@ describe("json_value() function", () => {
       testExprWc(`JSON_VALUE( '{}', 'a' DEFAULT 123 ON ERROR)`);
     });
 
+    it("supports JSON_VALUE(... ON EMPTY)", () => {
+      testExprWc(`JSON_VALUE( '{}', 'a' TRUE ON EMPTY)`);
+      testExprWc(`JSON_VALUE( '{}', 'a' FALSE ON EMPTY)`);
+      testExprWc(`JSON_VALUE( '{}', 'a' NULL ON EMPTY)`);
+      testExprWc(`JSON_VALUE( '{}', 'a' UNKNOWN ON EMPTY)`);
+      testExprWc(`JSON_VALUE( '{}', 'a' ERROR ON EMPTY)`);
+      testExprWc(`JSON_VALUE( '{}', 'a' EMPTY ON EMPTY)`);
+      testExprWc(`JSON_VALUE( '{}', 'a' EMPTY ARRAY ON EMPTY)`);
+      testExprWc(`JSON_VALUE( '{}', 'a' EMPTY OBJECT ON EMPTY)`);
+      testExprWc(`JSON_VALUE( '{}', 'a' DEFAULT 123 ON EMPTY)`);
+    });
+
+    it("supports JSON_VALUE(... ON EMPTY .. ON ERROR)", () => {
+      testExprWc(`JSON_VALUE( '{}', 'a' TRUE ON EMPTY FALSE ON ERROR)`);
+    });
+
     it("supports multiple clauses", () => {
-      testExprWc(`JSON_VALUE(JSONB '{}' FORMAT JSON, '$x' PASSING 1 as x ERROR ON ERROR)`);
+      testExprWc(
+        `JSON_VALUE(JSONB '{}' FORMAT JSON, '$x' PASSING 1 as x RETURNING INT ERROR ON ERROR)`
+      );
     });
   });
 });

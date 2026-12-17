@@ -81,7 +81,8 @@ export const funcCallMap: FullTransformMap<string, AllFuncCallNodes> = {
   json_key_uniqueness_clause: (node) =>
     show([node.withKw, node.uniqueKw, node.keysKw]),
   json_passing_clause: (node) => show([node.passingKw, node.args]),
-  json_on_error_clause: (node) => show([node.behavior, node.onErrorKw]),
+  json_behavior_clause: (node) =>
+    show([node.behavior, node.onKw, node.errorOrEmptyKw]),
   json_default_behavior: (node) => show([node.defaultKw, node.expr]),
   json_standard_behavior: (node) => show([node.typeKw]),
 };

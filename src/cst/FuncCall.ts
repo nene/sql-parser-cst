@@ -46,7 +46,7 @@ export type AllFuncCallNodes =
   | JsonReturningClause
   | JsonKeyUniquenessClause
   | JsonPassingClause
-  | JsonOnErrorClause
+  | JsonBehaviorClause
   | JsonDefaultBehavior
   | JsonStandardBehavior;
 
@@ -268,14 +268,14 @@ export interface JsonSerializeFuncArgs extends BaseNode {
 export interface JsonExistsFuncArgs extends BaseNode {
   type: "json_exists_func_args";
   args: ListExpr<JsonValueExpr | Expr>;
-  clauses: (JsonPassingClause | JsonOnErrorClause)[];
+  clauses: (JsonPassingClause | JsonBehaviorClause)[];
 }
 
 // PostgreSQL
 export interface JsonValueFuncArgs extends BaseNode {
   type: "json_value_func_args";
   args: ListExpr<JsonValueExpr | Expr>;
-  clauses: (JsonPassingClause | JsonReturningClause | JsonOnErrorClause)[];
+  clauses: (JsonPassingClause | JsonReturningClause | JsonBehaviorClause)[];
 }
 
 export interface JsonKeyValuePair extends BaseNode {
@@ -324,10 +324,11 @@ export interface JsonPassingClause extends BaseNode {
   args: ListExpr<Alias<JsonValueExpr>>;
 }
 
-export interface JsonOnErrorClause extends BaseNode {
-  type: "json_on_error_clause";
+export interface JsonBehaviorClause extends BaseNode {
+  type: "json_behavior_clause";
   behavior: JsonBehavior;
-  onErrorKw?: [Keyword<"ON">, Keyword<"ERROR">];
+  onKw: [Keyword<"ON">];
+  errorOrEmptyKw: Keyword<"ERROR" | "EMPTY">;
 }
 
 type JsonBehavior = JsonDefaultBehavior | JsonStandardBehavior;
