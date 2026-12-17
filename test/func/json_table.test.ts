@@ -21,5 +21,16 @@ describe("json_table() function", () => {
       testExprWc(`JSON_TABLE('{}' FORMAT JSON, 'blah' COLUMNS(id INT))`);
       testExprWc(`JSON_TABLE('{}' FORMAT JSON ENCODING utf8, 'blah' COLUMNS(id INT))`);
     });
+
+    it("supports JSON_TABLE(... PASSING)", () => {
+      testExprWc(`JSON_TABLE( '{}', '$x' PASSING 2 AS x COLUMNS(id INT))`);
+      testExprWc(`JSON_TABLE( '{}', '$x,$y' PASSING 1 AS x, 2 + 3 AS y COLUMNS(id INT))`);
+    });
+
+    it("supports JSON_TABLE(... ON ERROR)", () => {
+      testExprWc(`JSON_TABLE( '{}', 'a' COLUMNS(id INT) ERROR ON ERROR)`);
+      testExprWc(`JSON_TABLE( '{}', 'a' COLUMNS(id INT) EMPTY ON ERROR)`);
+      testExprWc(`JSON_TABLE( '{}', 'a' COLUMNS(id INT) EMPTY ARRAY ON ERROR)`);
+    });
   });
 });

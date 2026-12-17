@@ -8843,14 +8843,19 @@ json_table_func_call
   }
 
 json_table_func_args
-  = args:json_func_arg_pair columnsKw:(__ COLUMNS) columns:(__ paren$list$json_table_column_definition) {
-    return loc({
-      type: "json_table_func_args",
-      args,
-      columnsKw: read(columnsKw),
-      columns: read(columns),
-    });
-  }
+  = args:json_func_arg_pair
+    passing:(__ json_passing_clause)?
+    columnsKw:(__ COLUMNS) columns:(__ paren$list$json_table_column_definition)
+    behavior:(__ json_behavior_clause)? {
+      return loc({
+        type: "json_table_func_args",
+        args,
+        passing: read(passing),
+        columnsKw: read(columnsKw),
+        columns: read(columns),
+        behavior: read(behavior),
+      });
+    }
 
 json_func_arg_pair
   = head:json_value_expr tail:(__ "," arg2:__ expr)|1| {

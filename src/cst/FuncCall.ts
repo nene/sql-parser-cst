@@ -302,8 +302,10 @@ export interface JsonQueryFuncArgs extends BaseNode {
 export interface JsonTableFuncArgs extends BaseNode {
   type: "json_table_func_args";
   args: ListExpr<JsonValueExpr | Expr>;
+  passing?: JsonPassingClause;
   columnsKw: Keyword<"COLUMNS">;
   columns: ParenExpr<ListExpr<JsonTableColumnDefinition>>;
+  behavior?: JsonBehaviorClause;
 }
 
 export interface JsonKeyValuePair extends BaseNode {
