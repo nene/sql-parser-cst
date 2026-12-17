@@ -8963,7 +8963,8 @@ json_table_column_definition
  * Generic function call
  */
 func_call
-  = name:func_name fnRight:(__ func_call_right) {
+  = special_func_call
+  / name:func_name fnRight:(__ func_call_right) {
     return loc(createFuncCall(name, fnRight));
   }
 

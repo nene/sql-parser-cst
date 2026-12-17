@@ -9,7 +9,7 @@ describe("json_table() function", () => {
   });
 
   dialect(["postgresql", "plpgsql"], () => {
-    it.skip("supports JSON_TABLE() in SELECT FROM", () => {
+    it("supports JSON_TABLE() in SELECT FROM", () => {
       testWc(`SELECT * FROM JSON_TABLE('{}', 'a' COLUMNS(id INT) )`);
     });
 
