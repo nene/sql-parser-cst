@@ -49,7 +49,8 @@ export type AllFuncCallNodes =
   | JsonPassingClause
   | JsonBehaviorClause
   | JsonDefaultBehavior
-  | JsonStandardBehavior;
+  | JsonStandardBehavior
+  | JsonQuotesClause;
 
 export interface FuncCall extends BaseNode {
   type: "func_call";
@@ -284,7 +285,12 @@ export interface JsonValueFuncArgs extends BaseNode {
 export interface JsonQueryFuncArgs extends BaseNode {
   type: "json_query_func_args";
   args: ListExpr<JsonValueExpr | Expr>;
-  clauses: (JsonPassingClause | JsonReturningClause | JsonBehaviorClause)[];
+  clauses: (
+    | JsonPassingClause
+    | JsonReturningClause
+    | JsonBehaviorClause
+    | JsonQuotesClause
+  )[];
 }
 
 export interface JsonKeyValuePair extends BaseNode {
@@ -336,7 +342,7 @@ export interface JsonPassingClause extends BaseNode {
 export interface JsonBehaviorClause extends BaseNode {
   type: "json_behavior_clause";
   behavior: JsonBehavior;
-  onKw: [Keyword<"ON">];
+  onKw: Keyword<"ON">;
   errorOrEmptyKw: Keyword<"ERROR" | "EMPTY">;
 }
 
@@ -353,4 +359,12 @@ export interface JsonStandardBehavior extends BaseNode {
   typeKw:
     | Keyword<"ERROR" | "NULL" | "TRUE" | "FALSE" | "UNKNOWN" | "EMPTY">
     | [Keyword<"EMPTY">, Keyword<"ARRAY" | "OBJECT">];
+}
+
+export interface JsonQuotesClause extends BaseNode {
+  type: "json_quotes_clause";
+  keepOrOmitKw: Keyword<"KEEP" | "OMIT">;
+  quotesKw:
+    | Keyword<"QUOTES">
+    | [Keyword<"QUOTES">, Keyword<"ON">, Keyword<"SCALAR">, Keyword<"STRING">];
 }

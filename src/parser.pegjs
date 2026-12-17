@@ -8824,14 +8824,14 @@ json_value_func_args
     return loc({ type: "json_value_func_args", args, clauses: clauses.map(read) });
   }
 
-// JSON_QUERY(expr, expr [PASSING expr AS name] [RETURNING] [ON ERROR])
+// JSON_QUERY(expr, expr [PASSING expr AS name] [RETURNING] [QUOTES] [ON ERROR])
 json_query_func_call
   = kw:(JSON_QUERY __) args:paren$json_query_func_args {
     return loc({ type: "func_call", name: keywordToIdentifier(read(kw)), args });
   }
 
 json_query_func_args
-  = args:json_func_arg_pair clauses:(__ (json_passing_clause / json_returning_clause / json_behavior_clause))* {
+  = args:json_func_arg_pair clauses:(__ (json_passing_clause / json_returning_clause / json_quotes_clause / json_behavior_clause))* {
     return loc({ type: "json_query_func_args", args, clauses: clauses.map(read) });
   }
 
@@ -8901,8 +8901,8 @@ json_behavior_clause
     return loc({
       type: "json_behavior_clause",
       behavior,
-      onKw: read(onKw)
-      errorOrEmptyKw: read(errorKw)
+      onKw: read(onKw),
+      errorOrEmptyKw: read(errorKw),
     });
   }
 
@@ -8912,6 +8912,15 @@ json_behavior
   }
   / kw:(ERROR / NULL / TRUE / FALSE / UNKNOWN / EMPTY __ ARRAY / EMPTY __ OBJECT / EMPTY) {
     return loc({ type: "json_standard_behavior", typeKw: read(kw) });
+  }
+
+json_quotes_clause
+  = kw:(KEEP / OMIT) quotesKw:(__ QUOTES __ ON __ SCALAR __ STRING / __ QUOTES) {
+    return loc({
+      type: "json_quotes_clause",
+      keepOrOmitKw: read(kw),
+      quotesKw: read(quotesKw),
+    });
   }
 
 /**
@@ -10679,6 +10688,7 @@ JSON_SERIALIZE      = kw:"JSON_SERIALIZE"i      !ident_part { return loc(createK
 JSON_VALUE          = kw:"JSON_VALUE"i          !ident_part { return loc(createKeyword(kw)); }
 JSONB               = kw:"JSONB"i               !ident_part { return loc(createKeyword(kw)); }
 JULIAN              = kw:"JULIAN"i              !ident_part { return loc(createKeyword(kw)); }
+KEEP                = kw:"KEEP"i                !ident_part { return loc(createKeyword(kw)); }
 KEY                 = kw:"KEY"i                 !ident_part { return loc(createKeyword(kw)); }
 KEY_BLOCK_SIZE      = kw:"KEY_BLOCK_SIZE"i      !ident_part { return loc(createKeyword(kw)); }
 KEYS                = kw:"KEYS"i                !ident_part { return loc(createKeyword(kw)); }
@@ -10785,6 +10795,7 @@ OFF                 = kw:"OFF"i                 !ident_part { return loc(createK
 OFFSET              = kw:"OFFSET"i              !ident_part { return loc(createKeyword(kw)); }
 OIDS                = kw:"OIDS"i                !ident_part { return loc(createKeyword(kw)); }
 OLD                 = kw:"OLD"i                 !ident_part { return loc(createKeyword(kw)); }
+OMIT                = kw:"OMIT"i                !ident_part { return loc(createKeyword(kw)); }
 ON                  = kw:"ON"i                  !ident_part { return loc(createKeyword(kw)); }
 ONLY                = kw:"ONLY"i                !ident_part { return loc(createKeyword(kw)); }
 OPERATOR            = kw:"OPERATOR"i            !ident_part { return loc(createKeyword(kw)); }
@@ -10844,6 +10855,7 @@ QUALIFY             = kw:"QUALIFY"i             !ident_part { return loc(createK
 QUARTER             = kw:"QUARTER"i             !ident_part { return loc(createKeyword(kw)); }
 QUERY               = kw:"QUERY"i               !ident_part { return loc(createKeyword(kw)); }
 QUICK               = kw:"QUICK"i               !ident_part { return loc(createKeyword(kw)); }
+QUOTES              = kw:"QUOTES"i              !ident_part { return loc(createKeyword(kw)); }
 RAISE               = kw:"RAISE"i               !ident_part { return loc(createKeyword(kw)); }
 RANGE               = kw:"RANGE"i               !ident_part { return loc(createKeyword(kw)); }
 RANK                = kw:"RANK"i                !ident_part { return loc(createKeyword(kw)); }
@@ -10896,6 +10908,7 @@ SAFE_OFFSET         = kw:"SAFE_OFFSET"i         !ident_part { return loc(createK
 SAFE_ORDINAL        = kw:"SAFE_ORDINAL"i        !ident_part { return loc(createKeyword(kw)); }
 SATURDAY            = kw:"SATURDAY"i            !ident_part { return loc(createKeyword(kw)); }
 SAVEPOINT           = kw:"SAVEPOINT"i           !ident_part { return loc(createKeyword(kw)); }
+SCALAR              = kw:"SCALAR"i              !ident_part { return loc(createKeyword(kw)); }
 SCHEMA              = kw:"SCHEMA"i              !ident_part { return loc(createKeyword(kw)); }
 SCHEMAS             = kw:"SCHEMAS"i             !ident_part { return loc(createKeyword(kw)); }
 SEARCH              = kw:"SEARCH"i              !ident_part { return loc(createKeyword(kw)); }

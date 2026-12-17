@@ -22,6 +22,13 @@ describe("json_query() function", () => {
       testExprWc(`JSON_QUERY( '{}', '$x' RETURNING INT FORMAT JSON ENCODING UTF8)`);
     });
 
+    it("supports JSON_QUERY(... {KEEP | OMIT} QUOTES)", () => {
+      testExprWc(`JSON_QUERY( '{}', 'a' KEEP QUOTES)`);
+      testExprWc(`JSON_QUERY( '{}', 'a' OMIT QUOTES)`);
+      testExprWc(`JSON_QUERY( '{}', 'a' KEEP QUOTES ON SCALAR STRING)`);
+      testExprWc(`JSON_QUERY( '{}', 'a' OMIT QUOTES ON SCALAR STRING)`);
+    });
+
     it("supports JSON_QUERY(... ON ERROR)", () => {
       testExprWc(`JSON_QUERY( '{}', 'a' TRUE ON ERROR)`);
       testExprWc(`JSON_QUERY( '{}', 'a' FALSE ON ERROR)`);

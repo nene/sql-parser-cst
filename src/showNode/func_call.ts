@@ -87,4 +87,5 @@ export const funcCallMap: FullTransformMap<string, AllFuncCallNodes> = {
     show([node.behavior, node.onKw, node.errorOrEmptyKw]),
   json_default_behavior: (node) => show([node.defaultKw, node.expr]),
   json_standard_behavior: (node) => show([node.typeKw]),
+  json_quotes_clause: (node) => show([node.keepOrOmitKw, node.quotesKw]),
 };
