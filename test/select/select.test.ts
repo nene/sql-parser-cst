@@ -199,6 +199,15 @@ describe("select", () => {
       test("SELECT DISTINCT AS VALUE STRUCT(1 AS a, 2 AS b)");
     });
 
+    it("supports SELECT .* after an array subscript", () => {
+      testWc("SELECT arr[SAFE_OFFSET(0)].* FROM tbl");
+      testWc("SELECT t.arr[OFFSET(0)] . field . * EXCEPT (x) FROM tbl AS t");
+    });
+
+    it("supports SELECT .* after a nested field", () => {
+      testWc("SELECT t.field.* REPLACE (1 AS x) FROM tbl AS t");
+    });
+
     describe("EXCEPT()", () => {
       it("supports SELECT * EXCEPT()", () => {
         testWc("SELECT * EXCEPT ( col1, col2 )");
