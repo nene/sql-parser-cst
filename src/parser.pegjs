@@ -609,13 +609,17 @@ star_or_qualified_star
   / qualified_star
 
 qualified_star
-  = table:(ident __) "." star:(__ star) {
+  = table:(star_qualifier __) "." star:(__ star) {
     return loc({
       type: "member_expr",
       object: read(table),
       property: read(star),
     });
   }
+
+star_qualifier
+  = &bigquery x:member_or_array_subscript_expr { return x; }
+  / ident
 
 star
   = "*" { return loc({ type: "all_columns" }) }
